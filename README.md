@@ -1,0 +1,39 @@
+# Viper Discord Bot
+
+Small Discord utility bot for Viper MC, patterned after Minecadia Utilities.
+
+## What it does
+
+- **Chat helper** — auto-replies in configured channels when players mention keywords:
+  - `ip` → `play.vipermc.com`
+  - `website` → https://vipermc.com
+  - `store` → https://vipermc.com/store (with pre-release note)
+  - `crypto` → https://vipermc.com/crypto (with pre-release note)
+- Staff roles are ignored (same pattern as Minecadia Utilities)
+- 180s per-member cooldown on helper replies
+
+## Setup
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # add DISCORD_TOKEN (and optional DISCORD_GUILD_ID)
+./run.sh
+```
+
+Enable the **Message Content Intent** for the bot in the Discord Developer Portal (required for chat helper).
+
+Optional: drop a logo at `assets/Logo.png` for embed thumbnails/footers.
+
+## Config
+
+- `.env` — `DISCORD_TOKEN`, optional `DISCORD_GUILD_ID`
+- `assets/config.json` — helper keywords/replies, channels, staff roles, presence, embed color
+
+Leave `HELPER_CHANNELS` empty to reply in all guild channels; otherwise list channel IDs.
+
+## Commands
+
+- `/viper-reload` — reload a cog
+- `/viper-sync` — re-sync slash commands

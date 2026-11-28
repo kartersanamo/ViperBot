@@ -1,0 +1,139 @@
+import os
+from pathlib import Path
+
+os.chdir(Path(__file__).resolve().parent)
+
+from discord.ext import commands
+from discord import app_commands
+import discord
+from dotenv import load_dotenv
+
+from core.app import BotApp
+from core.config import ConfigManager
+from core.decorators import task
+from core.loggers import log_commands, log_tasks
+
+load_dotenv()
+
+from core.errors.setup import wire_bot
+
+
+COG_FILES = [
+    file.split(".")[0].title()
+    for file in os.listdir("cogs/")
+    if file.endswith(".py")
+]
+
+
+class Client(commands.Bot):
+    def __init__(self):
+        intents = discord.Intents.default()
+        intents.message_content = True
+        super().__init__(command_prefix=".", intents=intents)
+        wire_bot(self, bot_name="Viper", log_commands=log_commands, log_tasks=log_tasks)
+
+    @task("Setup Cogs")
+    async def setup_cogs(self):
+        for ext in COG_FILES:
+            log_tasks.info(f"Loaded cog {ext}.py")
+            await self.load_extension("cogs." + ext.lower())
+
+    @task("Update Presence")
+    async def update_presence(self):
+        presence = ConfigManager.get("PRESENCE")
+        activity = discord.Game(name=presence)
+        await self.change_presence(activity=activity)
+        log_tasks.info(f"Updated the bot's presence to {presence}")
+
+    @task("Remove Help")
+    async def remove_help(self):
+        self.remove_command("help")
+
+    @task("Sync Command Tree")
+    async def sync_command_tree(self) -> list[discord.app_commands.AppCommand]:
+        from core.guild_command_sync import sync_guild_commands
+
+        return await sync_guild_commands(self, log=log_tasks)
+
+    @task("Setup Hook")
+    async def setup_hook(self):
+        from core.errors.setup import wire_bot_async_setup
+
+        await wire_bot_async_setup(self, bot_name="Viper", log_tasks=log_tasks)
+        self.app = BotApp.from_bot(self)
+        await self.setup_cogs()
+
+    async def on_connect(self):
+        log_tasks.info("Discord gateway connected")
+
+    async def on_disconnect(self):
+        log_tasks.warning("Discord gateway disconnected — awaiting reconnect")
+
+    async def on_resume(self):
+        await self.update_presence()
+        log_tasks.info("Bot connection resumed")
+
+    @task("Logging in")
+    async def on_ready(self):
+        await self.update_presence()
+        await self.remove_help()
+        await self.sync_command_tree()
+        log_tasks.info(f"Logged in as {client.user} ({client.user.id})")
+
+
+client = Client()
+
+
+@task("Viper Reload Command", True)
+async def viper_reload_command(interaction: discord.Interaction, cog: str):
+    if interaction.guild is None:
+        return await interaction.response.send_message(
+            content="Commands cannot be ran in DMs!", ephemeral=True
+        )
+    if cog not in COG_FILES:
+        await interaction.response.send_message(
+            f"Invalid cog name **{cog}.py**", ephemeral=True
+        )
+        return
+    await client.reload_extension(f"cogs.{cog.lower()}")
+    synced = await client.sync_command_tree()
+    await interaction.response.send_message(
+        f"Successfully reloaded **{cog}.py** and synced **{len(synced)}** slash commands.",
+        ephemeral=True,
+    )
+
+
+async def cog_autocomplete(_: discord.Interaction, current: str):
+    return [
+        app_commands.Choice(name=cog, value=cog)
+        for cog in COG_FILES
+        if current.lower() in cog.lower()
+    ]
+
+
+@client.tree.command(name="viper-reload", description="Reloads a Cog Class")
+@app_commands.autocomplete(cog=cog_autocomplete)
+async def viperreload(interaction: discord.Interaction, cog: str):
+    await viper_reload_command(interaction, cog)
+
+
+@client.tree.command(
+    name="viper-sync",
+    description="Re-register slash commands with Discord",
+)
+@app_commands.checks.has_any_role(*ConfigManager.all().get("ADMIN_ROLES", ["*"]))
+async def vipersync(interaction: discord.Interaction):
+    await interaction.response.defer(ephemeral=True)
+    synced = await client.sync_command_tree()
+    await interaction.followup.send(
+        f"Synced **{len(synced)}** commands with Discord.",
+        ephemeral=True,
+    )
+
+
+TOKEN = os.getenv("DISCORD_TOKEN")
+if not TOKEN:
+    raise ValueError("Set DISCORD_TOKEN in .env")
+
+if __name__ == "__main__":
+    client.run(TOKEN)
