@@ -24,7 +24,7 @@ Small Discord utility bot for Viper MC, patterned after Minecadia Utilities.
   - Link buttons (Website, Store, Crypto, …)
   - Preview + confirm before posting; optional target channel
 - **Rules panel** (`/send-message Rules`) — loads `assets/rules.json`, live V2 preview, edit header/rules before posting
-- **Server logs** — posts Components V2 cards to `LOGS_CHANNEL_ID` for guild events (joins/leaves/bans/timeouts, message edit/delete, channels, roles, invites, voice) plus slash commands, gateway status, and WARNING+ internal bot logs
+- **Server logs** — posts compact Management-style embeds to `LOGS_CHANNEL_ID` (`Category · Action`, inline Target/Channel fields, Event ID footer) for guild events, slash commands, gateway status, and WARNING+ internal bot logs
 
 ## Setup
 

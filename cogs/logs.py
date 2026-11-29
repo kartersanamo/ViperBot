@@ -8,24 +8,13 @@ from discord.ext import commands
 
 from core.errors.logging import log_exception
 from core.loggers import log_commands, log_tasks
-from services.channel_log_service import ChannelLogService, DiscordLogHandler
-
-
-def _user_line(user: discord.abc.User | discord.Member) -> str:
-    return f"{user.mention} (`{user.id}`)"
-
-
-def _channel_line(channel: discord.abc.GuildChannel | discord.Thread | discord.abc.Messageable) -> str:
-    mention = getattr(channel, "mention", None)
-    if mention:
-        return mention
-    name = getattr(channel, "name", None)
-    channel_id = getattr(channel, "id", None)
-    if name and channel_id:
-        return f"`#{name}` (`{channel_id}`)"
-    if channel_id:
-        return f"`{channel_id}`"
-    return "unknown"
+from services.channel_log_service import (
+    ChannelLogService,
+    DiscordLogHandler,
+    format_channel,
+    format_user,
+    truncate,
+)
 
 
 class Logs(commands.Cog):
@@ -77,13 +66,15 @@ class Logs(commands.Cog):
         await self._safe(
             "log_ready",
             self.logs.send(
-                "Bot Ready",
-                body=(
-                    f"`{user}` · `{user.id}` · {len(self.client.guilds)} guild(s)"
-                    if user
-                    else None
-                ),
-                kind="bot",
+                "Bot",
+                "Ready",
+                fields={
+                    "Details": (
+                        f"{format_user(user)}\nGuilds: {len(self.client.guilds)}"
+                        if user
+                        else f"Guilds: {len(self.client.guilds)}"
+                    ),
+                },
             ),
         )
 
@@ -92,9 +83,9 @@ class Logs(commands.Cog):
         await self._safe(
             "log_disconnect",
             self.logs.send(
-                "Disconnect",
-                body="Gateway lost — reconnecting",
-                kind="warning",
+                "Bot",
+                "Disconnected",
+                summary="Gateway lost — Discord will usually reconnect automatically.",
             ),
         )
 
@@ -102,11 +93,7 @@ class Logs(commands.Cog):
     async def on_resumed(self) -> None:
         await self._safe(
             "log_resume",
-            self.logs.send(
-                "Resume",
-                body="Gateway restored",
-                kind="bot",
-            ),
+            self.logs.send("Bot", "Resumed", summary="Gateway connection restored."),
         )
 
     @commands.Cog.listener()
@@ -125,11 +112,12 @@ class Logs(commands.Cog):
                 )
                 await self.logs.send(
                     "Command",
-                    body=(
-                        f"{_user_line(interaction.user)} · `{name}` · "
-                        f"{_channel_line(channel) if channel else 'unknown'}"
-                    ),
-                    kind="command",
+                    "Used",
+                    fields={
+                        "Actor": format_user(interaction.user),
+                        "Channel": format_channel(channel),
+                        "Details": f"`{name}`",
+                    },
                 )
             elif interaction.type == discord.InteractionType.modal_submit:
                 log_tasks.info(
@@ -154,13 +142,15 @@ class Logs(commands.Cog):
         await self._safe(
             "log_member_join",
             self.logs.send(
-                "Join",
-                body=(
-                    f"{_user_line(member)} · "
-                    f"created {discord.utils.format_dt(member.created_at, 'R')} · "
-                    f"{member.guild.member_count} members"
-                ),
-                kind="join",
+                "Member",
+                "Joined",
+                fields={
+                    "Target": format_user(member),
+                    "Details": (
+                        f"Created: {discord.utils.format_dt(member.created_at, 'R')}\n"
+                        f"Members: {member.guild.member_count}"
+                    ),
+                },
             ),
         )
 
@@ -185,17 +175,19 @@ class Logs(commands.Cog):
         joined = (
             discord.utils.format_dt(member.joined_at, "R")
             if member.joined_at
-            else "unknown"
+            else "—"
         )
         await self._safe(
             "log_member_leave",
             self.logs.send(
-                "Leave",
-                body=(
-                    f"{_user_line(member)} · joined {joined} · "
-                    f"{member.guild.member_count} members"
-                ),
-                kind="leave",
+                "Member",
+                "Left",
+                fields={
+                    "Target": format_user(member),
+                    "Details": (
+                        f"Joined: {joined}\nMembers: {member.guild.member_count}"
+                    ),
+                },
             ),
         )
 
@@ -205,17 +197,15 @@ class Logs(commands.Cog):
     ) -> None:
         if not self._guild_ok(guild):
             return
-        reason = "Unknown"
-        moderator = "Unknown"
+        reason = "No reason provided"
+        moderator = "—"
         try:
             async for entry in guild.audit_logs(
                 limit=5, action=discord.AuditLogAction.ban
             ):
                 if entry.target and entry.target.id == user.id:
                     reason = entry.reason or "No reason provided"
-                    moderator = (
-                        _user_line(entry.user) if entry.user else "Unknown"
-                    )
+                    moderator = format_user(entry.user)
                     break
         except discord.HTTPException as exc:
             log_exception(
@@ -228,9 +218,13 @@ class Logs(commands.Cog):
         await self._safe(
             "log_member_ban",
             self.logs.send(
-                "Ban",
-                body=f"{_user_line(user)} · by {moderator} · {reason}",
-                kind="ban",
+                "Moderation",
+                "Banned",
+                fields={
+                    "Target": format_user(user),
+                    "Actor": moderator,
+                    "Details": reason,
+                },
             ),
         )
 
@@ -238,15 +232,13 @@ class Logs(commands.Cog):
     async def on_member_unban(self, guild: discord.Guild, user: discord.User) -> None:
         if not self._guild_ok(guild):
             return
-        moderator = "Unknown"
+        moderator = "—"
         try:
             async for entry in guild.audit_logs(
                 limit=5, action=discord.AuditLogAction.unban
             ):
                 if entry.target and entry.target.id == user.id:
-                    moderator = (
-                        _user_line(entry.user) if entry.user else "Unknown"
-                    )
+                    moderator = format_user(entry.user)
                     break
         except discord.HTTPException as exc:
             log_exception(
@@ -259,9 +251,12 @@ class Logs(commands.Cog):
         await self._safe(
             "log_member_unban",
             self.logs.send(
-                "Unban",
-                body=f"{_user_line(user)} · by {moderator}",
-                kind="unban",
+                "Moderation",
+                "Unbanned",
+                fields={
+                    "Target": format_user(user),
+                    "Actor": moderator,
+                },
             ),
         )
 
@@ -276,12 +271,15 @@ class Logs(commands.Cog):
             await self._safe(
                 "log_nickname",
                 self.logs.send(
-                    "Nick",
-                    body=(
-                        f"{_user_line(after)} · "
-                        f"`{before.nick or before.name}` → `{after.nick or after.name}`"
-                    ),
-                    kind="update",
+                    "Member",
+                    "Nickname Changed",
+                    fields={
+                        "Target": format_user(after),
+                        "Details": (
+                            f"Before: {before.nick or before.name}\n"
+                            f"After: {after.nick or after.name}"
+                        ),
+                    },
                 ),
             )
 
@@ -300,18 +298,21 @@ class Logs(commands.Cog):
                 for role_id in removed_ids
                 if (role := after.guild.get_role(role_id)) is not None
             ]
-            bits: list[str] = [_user_line(after)]
+            lines: list[str] = []
             if added:
-                bits.append(f"+{', '.join(added)}")
+                lines.append(f"Added: {', '.join(added)}")
             if removed:
-                bits.append(f"-{', '.join(removed)}")
-            if added or removed:
+                lines.append(f"Removed: {', '.join(removed)}")
+            if lines:
                 await self._safe(
                     "log_roles",
                     self.logs.send(
-                        "Roles",
-                        body=" · ".join(bits),
-                        kind="role",
+                        "Member",
+                        "Roles Updated",
+                        fields={
+                            "Target": format_user(after),
+                            "Details": "\n".join(lines),
+                        },
                     ),
                 )
 
@@ -321,18 +322,21 @@ class Logs(commands.Cog):
                 await self._safe(
                     "log_timeout",
                     self.logs.send(
-                        "Timeout",
-                        body=f"{_user_line(after)} · until {until}",
-                        kind="ban",
+                        "Moderation",
+                        "Timed Out",
+                        fields={
+                            "Target": format_user(after),
+                            "Details": f"Until: {until}",
+                        },
                     ),
                 )
             else:
                 await self._safe(
                     "log_timeout_clear",
                     self.logs.send(
-                        "Timeout Cleared",
-                        body=_user_line(after),
-                        kind="unban",
+                        "Moderation",
+                        "Timeout Removed",
+                        fields={"Target": format_user(after)},
                     ),
                 )
 
@@ -349,13 +353,17 @@ class Logs(commands.Cog):
         await self._safe(
             "log_message_edit",
             self.logs.send(
-                "Edit",
-                body=(
-                    f"{_user_line(before.author)} · {_channel_line(before.channel)} · "
-                    f"[jump]({after.jump_url})\n"
-                    f"`{(before.content or '')[:120]}` → `{(after.content or '')[:120]}`"
-                ),
-                kind="edit",
+                "Message",
+                "Edited",
+                fields={
+                    "Target": format_user(before.author),
+                    "Channel": format_channel(before.channel),
+                    "Details": (
+                        f"Before: {truncate(before.content, 400)}\n"
+                        f"After: {truncate(after.content, 400)}"
+                    ),
+                },
+                jump_url=after.jump_url,
             ),
         )
 
@@ -365,29 +373,20 @@ class Logs(commands.Cog):
             return
         if message.author and message.author.bot:
             return
-        author = (
-            _user_line(message.author)
-            if message.author
-            else f"`{message.author_id}`"
-            if hasattr(message, "author_id")
-            else "Unknown"
-        )
-        content = (message.content or "").replace("\n", " ").strip()
+        content = message.content or ""
         if message.attachments:
-            content = (
-                f"{content} ".strip()
-                + " "
-                + " ".join(f"[file]({item.url})" for item in message.attachments)
-            ).strip()
+            files = " ".join(f"[file]({item.url})" for item in message.attachments)
+            content = f"{content}\n{files}".strip()
         await self._safe(
             "log_message_delete",
             self.logs.send(
-                "Delete",
-                body=(
-                    f"{author} · {_channel_line(message.channel)}"
-                    + (f" · `{content[:200]}`" if content else "")
-                ),
-                kind="delete",
+                "Message",
+                "Deleted",
+                fields={
+                    "Target": format_user(message.author),
+                    "Channel": format_channel(message.channel),
+                    "Details": truncate(content, 500),
+                },
             ),
         )
 
@@ -402,9 +401,12 @@ class Logs(commands.Cog):
         await self._safe(
             "log_bulk_delete",
             self.logs.send(
-                "Bulk Delete",
-                body=f"{_channel_line(channel)} · {len(messages)} messages",
-                kind="delete",
+                "Message",
+                "Bulk Deleted",
+                fields={
+                    "Channel": format_channel(channel),
+                    "Details": f"Count: {len(messages)}",
+                },
             ),
         )
 
@@ -415,9 +417,12 @@ class Logs(commands.Cog):
         await self._safe(
             "log_channel_create",
             self.logs.send(
-                "Channel Create",
-                body=f"{channel.mention} (`{channel.id}`) · {channel.type}",
-                kind="channel",
+                "Channel",
+                "Created",
+                fields={
+                    "Channel": format_channel(channel),
+                    "Details": f"Type: {channel.type}",
+                },
             ),
         )
 
@@ -426,9 +431,12 @@ class Logs(commands.Cog):
         await self._safe(
             "log_channel_delete",
             self.logs.send(
-                "Channel Delete",
-                body=f"`#{channel.name}` (`{channel.id}`) · {channel.type}",
-                kind="channel",
+                "Channel",
+                "Deleted",
+                fields={
+                    "Channel": f"`#{channel.name}` (`{channel.id}`)",
+                    "Details": f"Type: {channel.type}",
+                },
             ),
         )
 
@@ -438,45 +446,42 @@ class Logs(commands.Cog):
         before: discord.abc.GuildChannel,
         after: discord.abc.GuildChannel,
     ) -> None:
-        changes: list[tuple[str, str]] = []
+        lines: list[str] = []
         if before.name != after.name:
-            changes.append(("Name", f"`{before.name}` → `{after.name}`"))
-        if isinstance(before, discord.TextChannel) and isinstance(
-            after, discord.TextChannel
-        ):
-            if before.topic != after.topic:
-                changes.append(
-                    (
-                        "Topic",
-                        f"{before.topic or 'None'} → {after.topic or 'None'}",
+            lines.append(f"Before: {before.name}\nAfter: {after.name}")
+            action = "Name Changed"
+        else:
+            action = "Updated"
+            if isinstance(before, discord.TextChannel) and isinstance(
+                after, discord.TextChannel
+            ):
+                if before.topic != after.topic:
+                    lines.append(
+                        f"Topic Before: {before.topic or '—'}\n"
+                        f"Topic After: {after.topic or '—'}"
                     )
-                )
-            if before.slowmode_delay != after.slowmode_delay:
-                changes.append(
-                    (
-                        "Slowmode",
-                        f"`{before.slowmode_delay}s` → `{after.slowmode_delay}s`",
+                if before.slowmode_delay != after.slowmode_delay:
+                    lines.append(
+                        f"Slowmode: `{before.slowmode_delay}s` → `{after.slowmode_delay}s`"
                     )
+                if before.nsfw != after.nsfw:
+                    lines.append(f"NSFW: `{before.nsfw}` → `{after.nsfw}`")
+            if before.category != after.category:
+                lines.append(
+                    f"Category: `{getattr(before.category, 'name', None)}` → "
+                    f"`{getattr(after.category, 'name', None)}`"
                 )
-            if before.nsfw != after.nsfw:
-                changes.append(("NSFW", f"`{before.nsfw}` → `{after.nsfw}`"))
-        if before.category != after.category:
-            changes.append(
-                (
-                    "Category",
-                    f"`{getattr(before.category, 'name', None)}` → "
-                    f"`{getattr(after.category, 'name', None)}`",
-                )
-            )
-        if not changes:
+        if not lines:
             return
-        detail = " · ".join(f"{name} {value}" for name, value in changes)
         await self._safe(
             "log_channel_update",
             self.logs.send(
-                "Channel Update",
-                body=f"{after.mention} · {detail}",
-                kind="channel",
+                "Channel",
+                action,
+                fields={
+                    "Channel": format_channel(after),
+                    "Details": "\n".join(lines),
+                },
             ),
         )
 
@@ -487,9 +492,9 @@ class Logs(commands.Cog):
         await self._safe(
             "log_role_create",
             self.logs.send(
-                "Role Create",
-                body=f"{role.mention} (`{role.id}`)",
-                kind="role",
+                "Role",
+                "Created",
+                fields={"Details": f"{role.mention} (`{role.id}`)"},
             ),
         )
 
@@ -498,9 +503,9 @@ class Logs(commands.Cog):
         await self._safe(
             "log_role_delete",
             self.logs.send(
-                "Role Delete",
-                body=f"`@{role.name}` (`{role.id}`)",
-                kind="role",
+                "Role",
+                "Deleted",
+                fields={"Details": f"`@{role.name}` (`{role.id}`)"},
             ),
         )
 
@@ -508,28 +513,31 @@ class Logs(commands.Cog):
     async def on_guild_role_update(
         self, before: discord.Role, after: discord.Role
     ) -> None:
-        changes: list[tuple[str, str]] = []
+        lines: list[str] = []
+        action = "Updated"
         if before.name != after.name:
-            changes.append(("Name", f"`{before.name}` → `{after.name}`"))
+            action = "Name Changed"
+            lines.append(f"Before: {before.name}\nAfter: {after.name}")
         if before.color != after.color:
-            changes.append(("Color", f"`{before.color}` → `{after.color}`"))
+            lines.append(f"Color: `{before.color}` → `{after.color}`")
         if before.permissions != after.permissions:
-            changes.append(("Permissions", "Updated"))
+            lines.append("Permissions updated")
         if before.hoist != after.hoist:
-            changes.append(("Hoist", f"`{before.hoist}` → `{after.hoist}`"))
+            lines.append(f"Hoist: `{before.hoist}` → `{after.hoist}`")
         if before.mentionable != after.mentionable:
-            changes.append(
-                ("Mentionable", f"`{before.mentionable}` → `{after.mentionable}`")
+            lines.append(
+                f"Mentionable: `{before.mentionable}` → `{after.mentionable}`"
             )
-        if not changes:
+        if not lines:
             return
-        detail = " · ".join(f"{name} {value}" for name, value in changes)
         await self._safe(
             "log_role_update",
             self.logs.send(
-                "Role Update",
-                body=f"{after.mention} · {detail}",
-                kind="role",
+                "Role",
+                action,
+                fields={
+                    "Details": f"{after.mention} (`{after.id}`)\n" + "\n".join(lines),
+                },
             ),
         )
 
@@ -537,17 +545,20 @@ class Logs(commands.Cog):
 
     @commands.Cog.listener()
     async def on_invite_create(self, invite: discord.Invite) -> None:
-        inviter = invite.inviter
         await self._safe(
             "log_invite_create",
             self.logs.send(
-                "Invite Create",
-                body=(
-                    f"`{invite.code}` · "
-                    f"{invite.channel.mention if invite.channel else 'unknown'} · "
-                    f"{_user_line(inviter) if inviter else 'unknown'}"
-                ),
-                kind="invite",
+                "Invite",
+                "Created",
+                fields={
+                    "Actor": format_user(invite.inviter),
+                    "Channel": format_channel(invite.channel),
+                    "Details": (
+                        f"Code: `{invite.code}`\n"
+                        f"Max uses: {invite.max_uses or 'Unlimited'}\n"
+                        f"Max age: {f'{invite.max_age}s' if invite.max_age else 'Never'}"
+                    ),
+                },
             ),
         )
 
@@ -556,12 +567,12 @@ class Logs(commands.Cog):
         await self._safe(
             "log_invite_delete",
             self.logs.send(
-                "Invite Delete",
-                body=(
-                    f"`{invite.code}` · "
-                    f"{invite.channel.mention if invite.channel else 'unknown'}"
-                ),
-                kind="invite",
+                "Invite",
+                "Deleted",
+                fields={
+                    "Channel": format_channel(invite.channel),
+                    "Details": f"Code: `{invite.code}`",
+                },
             ),
         )
 
@@ -573,26 +584,32 @@ class Logs(commands.Cog):
         after: discord.VoiceState,
     ) -> None:
         if before.channel is None and after.channel is not None:
-            title = "Voice Join"
-            detail = after.channel.mention
+            action = "Joined"
+            details = format_channel(after.channel)
         elif before.channel is not None and after.channel is None:
-            title = "Voice Leave"
-            detail = before.channel.mention
+            action = "Left"
+            details = format_channel(before.channel)
         elif (
             before.channel is not None
             and after.channel is not None
             and before.channel != after.channel
         ):
-            title = "Voice Move"
-            detail = f"{before.channel.mention} → {after.channel.mention}"
+            action = "Moved"
+            details = (
+                f"Before: {format_channel(before.channel)}\n"
+                f"After: {format_channel(after.channel)}"
+            )
         else:
             return
         await self._safe(
             "log_voice",
             self.logs.send(
-                title,
-                body=f"{_user_line(member)} · {detail}",
-                kind="voice",
+                "Voice",
+                action,
+                fields={
+                    "Target": format_user(member),
+                    "Details": details,
+                },
             ),
         )
 

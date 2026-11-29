@@ -2,56 +2,72 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import uuid
+from datetime import datetime, timezone
 from typing import Any
 
 import discord
-from discord import ui
 
 from core.config import ConfigManager
 from core.errors.logging import log_exception
 from core.loggers import log_tasks
 
+CATEGORY_COLORS: dict[str, int] = {
+    "Member": 0x57F287,
+    "Message": 0x5865F2,
+    "Channel": 0x9B59B6,
+    "Role": 0x9B59B6,
+    "Voice": 0x1ABC9C,
+    "Moderation": 0xE67E22,
+    "Security": 0xED4245,
+    "Invite": 0x1ABC9C,
+    "Command": 0x95A5A6,
+    "Bot": 0xF1C40F,
+    "Warning": 0xF1C40F,
+    "Error": 0xED4245,
+}
 
-def _accent(color: discord.Color | None = None) -> discord.Color:
-    if color is not None:
-        return color
-    try:
-        return discord.Color.from_str(ConfigManager.get("EMBED_COLOR", "0x2ECC71"))
-    except (TypeError, ValueError):
-        return discord.Color.green()
+INLINE_FIELDS = ("Actor", "Target", "Channel", "Member", "Author", "Moderator")
 
 
-def _truncate(text: str | None, limit: int = 280) -> str:
+def new_event_id() -> str:
+    return str(uuid.uuid4())
+
+
+def truncate(text: str | None, limit: int = 1000) -> str:
     if not text:
-        return "*(empty)*"
-    text = text.replace("\n", " ").strip()
-    text = text.replace("```", "`\u200b``")
+        return "—"
+    text = str(text)
     if len(text) <= limit:
         return text
-    return text[: limit - 1] + "…"
+    return text[: limit - 3] + "..."
+
+
+def format_user(user: discord.abc.User | None) -> str:
+    if user is None:
+        return "—"
+    return f"{user.mention} (`{user.id}`)"
+
+
+def format_channel(
+    channel: discord.abc.GuildChannel | discord.Thread | discord.abc.Messageable | None,
+) -> str:
+    if channel is None:
+        return "—"
+    mention = getattr(channel, "mention", None)
+    channel_id = getattr(channel, "id", None)
+    if mention and channel_id:
+        return f"{mention} (`{channel_id}`)"
+    name = getattr(channel, "name", None)
+    if name and channel_id:
+        return f"`#{name}` (`{channel_id}`)"
+    if channel_id:
+        return f"`{channel_id}`"
+    return "—"
 
 
 class ChannelLogService:
-    """Posts compact Components V2 log lines to the configured logs channel."""
-
-    COLORS = {
-        "join": discord.Color.green(),
-        "leave": discord.Color.orange(),
-        "ban": discord.Color.red(),
-        "unban": discord.Color.dark_green(),
-        "edit": discord.Color.blurple(),
-        "delete": discord.Color.dark_orange(),
-        "update": discord.Color.gold(),
-        "voice": discord.Color.teal(),
-        "channel": discord.Color.dark_blue(),
-        "role": discord.Color.purple(),
-        "invite": discord.Color.dark_teal(),
-        "bot": discord.Color.from_str("0x2ECC71"),
-        "command": discord.Color.blurple(),
-        "error": discord.Color.red(),
-        "warning": discord.Color.gold(),
-        "info": discord.Color.light_grey(),
-    }
+    """Posts compact Management-style embeds to the configured logs channel."""
 
     def __init__(self, bot: discord.Client):
         self.bot = bot
@@ -102,79 +118,93 @@ class ChannelLogService:
 
     def enqueue(
         self,
-        title: str,
+        category: str,
+        action: str,
         *,
-        body: str | None = None,
-        fields: list[tuple[str, str]] | None = None,
-        kind: str = "info",
-        thumbnail_url: str | None = None,
+        fields: dict[str, str] | None = None,
+        summary: str | None = None,
+        jump_url: str | None = None,
+        color: int | None = None,
     ) -> None:
         self._queue.put_nowait(
             {
-                "title": title,
-                "body": body,
-                "fields": fields or [],
-                "kind": kind,
-                "thumbnail_url": thumbnail_url,
+                "category": category,
+                "action": action,
+                "fields": fields or {},
+                "summary": summary,
+                "jump_url": jump_url,
+                "color": color,
+                "event_id": new_event_id(),
             }
         )
 
     async def send(
         self,
-        title: str,
+        category: str,
+        action: str,
         *,
-        body: str | None = None,
-        fields: list[tuple[str, str]] | None = None,
-        kind: str = "info",
-        thumbnail_url: str | None = None,
+        fields: dict[str, str] | None = None,
+        summary: str | None = None,
+        jump_url: str | None = None,
+        color: int | None = None,
     ) -> None:
         self.enqueue(
-            title,
-            body=body,
+            category,
+            action,
             fields=fields,
-            kind=kind,
-            thumbnail_url=thumbnail_url,
+            summary=summary,
+            jump_url=jump_url,
+            color=color,
         )
 
-    def build_view(
+    def build_embed(
         self,
-        title: str,
+        category: str,
+        action: str,
         *,
-        body: str | None = None,
-        fields: list[tuple[str, str]] | None = None,
-        kind: str = "info",
-        thumbnail_url: str | None = None,
-    ) -> ui.LayoutView:
-        del thumbnail_url  # kept in API for callers; compact logs never use avatars
-        color = self.COLORS.get(kind, _accent())
-
-        parts = [f"**{title}**"]
-        if body:
-            parts.append(_truncate(body, 200))
-
-        detail_bits: list[str] = []
-        for name, value in (fields or [])[:8]:
-            cleaned = _truncate(value, 180)
-            # Skip empty / placeholder-only values
-            if cleaned in ("*(empty)*",):
-                continue
-            detail_bits.append(f"**{name}** {cleaned}")
-
-        if detail_bits:
-            parts.append(" · ".join(detail_bits))
-
-        text = " — ".join(parts) if len(parts) > 1 else parts[0]
-        # Hard cap so a single log stays one short card
-        text = _truncate(text, 480)
-
-        view = ui.LayoutView(timeout=None)
-        view.add_item(
-            ui.Container(
-                ui.TextDisplay(text),
-                accent_colour=color,
-            )
+        fields: dict[str, str] | None = None,
+        summary: str | None = None,
+        jump_url: str | None = None,
+        color: int | None = None,
+        event_id: str | None = None,
+    ) -> discord.Embed:
+        fields = fields or {}
+        event_id = event_id or new_event_id()
+        embed_color = discord.Color(
+            color if color is not None else CATEGORY_COLORS.get(category, 0x2ECC71)
         )
-        return view
+        embed = discord.Embed(
+            title=f"{category} · {action}",
+            description=truncate(summary, 500) if summary else None,
+            color=embed_color,
+            timestamp=datetime.now(timezone.utc),
+        )
+
+        for key in INLINE_FIELDS:
+            if key in fields and fields[key]:
+                embed.add_field(
+                    name=key,
+                    value=truncate(fields[key], 1024),
+                    inline=True,
+                )
+
+        for key, value in fields.items():
+            if key in INLINE_FIELDS or not value:
+                continue
+            embed.add_field(name=key, value=truncate(value, 1024), inline=False)
+
+        if jump_url:
+            embed.add_field(name="Link", value=f"[Jump]({jump_url})", inline=False)
+
+        footer = ConfigManager.get("FOOTER") or "Viper Bot"
+        embed.set_footer(text=f"Event ID: {event_id[:8]} · {footer}")
+
+        if self.bot.user is not None:
+            embed.set_author(
+                name=self.bot.user.display_name,
+                icon_url=self.bot.user.display_avatar.url,
+            )
+        return embed
 
     async def _run_worker(self) -> None:
         while True:
@@ -184,7 +214,6 @@ class ChannelLogService:
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
-                # Avoid recursive Discord log mirroring on post failures.
                 self._handling_log = True
                 try:
                     log_exception(
@@ -202,16 +231,18 @@ class ChannelLogService:
         channel = await self.get_channel()
         if channel is None:
             return
-        view = self.build_view(
-            item["title"],
-            body=item.get("body"),
+        embed = self.build_embed(
+            item["category"],
+            item["action"],
             fields=item.get("fields"),
-            kind=item.get("kind", "info"),
-            thumbnail_url=item.get("thumbnail_url"),
+            summary=item.get("summary"),
+            jump_url=item.get("jump_url"),
+            color=item.get("color"),
+            event_id=item.get("event_id"),
         )
         self._posting = True
         try:
-            await channel.send(view=view)
+            await channel.send(embed=embed)
         finally:
             self._posting = False
 
@@ -232,11 +263,14 @@ class DiscordLogHandler(logging.Handler):
             return
         try:
             message = self.format(record)
-            kind = "error" if record.levelno >= logging.ERROR else "warning"
+            category = "Error" if record.levelno >= logging.ERROR else "Warning"
             self.service.enqueue(
+                "Bot",
                 record.levelname.title(),
-                body=f"`{record.name}` · {message}",
-                kind=kind,
+                fields={
+                    "Details": f"`{record.name}`\n{truncate(message, 800)}",
+                },
+                color=CATEGORY_COLORS.get(category),
             )
         except Exception:
             self.handleError(record)
