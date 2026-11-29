@@ -1,0 +1,118 @@
+{
+  "panel": {
+    "title": "Welcome to Viper",
+    "body": "A cross-platform Minecraft network built for competitive and casual play alike.\n\nJoin with **`play.vipermc.com`**, then use the buttons below for everything you need.",
+    "image_url": null,
+    "footer": "Viper MC · play.vipermc.com"
+  },
+  "links": [
+    {
+      "label": "Website",
+      "emoji": "🌐",
+      "url": "https://vipermc.com"
+    },
+    {
+      "label": "Store",
+      "emoji": "🛒",
+      "url": "https://vipermc.com/store"
+    },
+    {
+      "label": "Crypto",
+      "emoji": "🪙",
+      "url": "https://vipermc.com/crypto"
+    }
+  ],
+  "how_to_play": {
+    "prompt_title": "How do you play Minecraft?",
+    "prompt_body": "Pick your edition and we'll walk you through joining Viper.",
+    "java": {
+      "title": "Join on Java Edition",
+      "body": "**Steps**\n> **1.** Open Minecraft Java **1.8+** (1.20+ recommended)\n> **2.** Click **Multiplayer** → **Add Server**\n> **3.** Set Server Address to `play.vipermc.com`\n> **4.** Click **Done**, then join\n\n**Server info**\n> IP · `play.vipermc.com`\n> Name · Viper\n> Versions · 1.8+",
+      "image_url": null
+    },
+    "bedrock": {
+      "title": "Join on Bedrock Edition",
+      "body": "**Steps**\n> **1.** Open Minecraft Bedrock (mobile, console, or Win10/11)\n> **2.** Go to **Servers** (or **Add Server** on some devices)\n> **3.** Enter Address `play.vipermc.com` and Port `19132`\n> **4.** Save and join\n\n**Server info**\n> Address · `play.vipermc.com`\n> Port · `19132`\n> Name · Viper\n\n-# Some consoles need a friend already online or an external server list app.",
+      "image_url": null
+    }
+  },
+  "roles": {
+    "title": "Notification Roles",
+    "body": "Pick what you want pings for. Selecting a role you already have removes it.",
+    "options": [
+      {
+        "label": "Events",
+        "emoji": "🚨",
+        "description": "Community events & activities",
+        "role_id": null
+      },
+      {
+        "label": "Sneak Peeks",
+        "emoji": "📸",
+        "description": "Upcoming features & teasers",
+        "role_id": null
+      },
+      {
+        "label": "Changelog",
+        "emoji": "📜",
+        "description": "Patch notes & updates",
+        "role_id": null
+      },
+      {
+        "label": "Giveaways",
+        "emoji": "🎁",
+        "description": "Giveaway announcements",
+        "role_id": null
+      },
+      {
+        "label": "Polls",
+        "emoji": "📊",
+        "description": "Votes & community polls",
+        "role_id": null
+      }
+    ]
+  },
+  "rules": {
+    "title": "Viper Discord Rules",
+    "body": "Breaking these can result in mutes, kicks, or bans. Staff decisions are final.",
+    "sections": [
+      {
+        "name": "1. Respect",
+        "value": "No harassment, hate speech, or derogatory language — toward anyone."
+      },
+      {
+        "name": "2. No advertising",
+        "value": "Don't promote other servers, Discord invites, or products (including DMs)."
+      },
+      {
+        "name": "3. No spam",
+        "value": "No flooding, mass mentions, or repeated copy-paste."
+      },
+      {
+        "name": "4. No threats",
+        "value": "DDoS, doxxing, swatting, or any malicious threat is an instant ban."
+      },
+      {
+        "name": "5. Keep it clean",
+        "value": "No NSFW, gore, or otherwise inappropriate content or links."
+      },
+      {
+        "name": "6. Don't waste staff time",
+        "value": "Ticket / support trolling or false reports will get permissions revoked."
+      },
+      {
+        "name": "7. Don't misuse bots",
+        "value": "Abuse of bot commands or automation can lead to a ban."
+      },
+      {
+        "name": "8. No drama",
+        "value": "Take arguments elsewhere. This Discord isn't the place for it."
+      },
+      {
+        "name": "9. Use common sense",
+        "value": "If it feels wrong, don't do it. Ask staff when unsure."
+      }
+    ],
+    "footer": "In-game rules are posted on vipermc.com when each gamemode launches."
+  }
+}

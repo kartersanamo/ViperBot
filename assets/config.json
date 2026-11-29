@@ -5,7 +5,8 @@
     "PRESENCE": "play.vipermc.com",
     "COGS_LIST": [
         "helper",
-        "embed"
+        "embed",
+        "sendmessage"
     ],
     "STAFF_ROLES": [
         "*",
