@@ -85,10 +85,11 @@ class Embed(commands.Cog):
             draft=draft,
             target_message=target_message,
         )
-        content = EDITOR_HINT
+        content = f"{EDITOR_HINT}\n{draft.status_line()}"
         if target_message:
+            kind = "V2" if target_message.flags.components_v2 else "embed"
             content += (
-                f"\n-# Updating message `{target_message.id}` "
+                f"\n-# Updating {kind} message `{target_message.id}` "
                 f"in {target_message.channel.mention}"
             )
         elif message_id:
