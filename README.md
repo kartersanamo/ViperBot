@@ -18,7 +18,7 @@ Small Discord utility bot for Viper MC, patterned after Minecadia Utilities.
   - **Send Embed** (classic embed + link buttons) or **Send V2** (posts the preview card)
   - Send to another channel, or update a loaded bot message
 - **Information hub** (`/send-message`) — staff posts a persistent Components V2 welcome panel with:
-  - **How to Play** (Java / Bedrock join guides)
+  - **How to Play** (Java join guide)
   - **Roles** (toggle notification roles from config)
   - **Rules** (Discord rules card)
   - Link buttons (Website, Store, Crypto, …)

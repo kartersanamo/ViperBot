@@ -13,9 +13,6 @@ from core.loggers import log_tasks
 CUSTOM_HOWTO = "viper:info:howto"
 CUSTOM_ROLES = "viper:info:roles"
 CUSTOM_RULES = "viper:info:rules"
-CUSTOM_HOWTO_JAVA = "viper:info:howto:java"
-CUSTOM_HOWTO_BEDROCK = "viper:info:howto:bedrock"
-CUSTOM_HOWTO_BACK = "viper:info:howto:back"
 CUSTOM_ROLES_SELECT = "viper:info:roles:select"
 
 
@@ -128,69 +125,16 @@ async def _fail(
         await interaction.response.send_message(message, ephemeral=True)
 
 
-class HowToPlaySelectView(ui.LayoutView):
-    def __init__(self):
-        super().__init__(timeout=180.0)
-        data = _info().get("how_to_play", {})
-        java_btn = ui.Button(
-            label="Java Edition",
-            style=discord.ButtonStyle.success,
-            emoji="🖥️",
-            custom_id=CUSTOM_HOWTO_JAVA,
+def _how_to_play_view() -> ui.LayoutView:
+    guide = _info().get("how_to_play") or {}
+    return _ephemeral_layout(
+        _v2_card(
+            title=guide.get("title", "How to Play"),
+            body=guide.get("body"),
+            image_url=guide.get("image_url"),
+            footer=guide.get("footer") or "play.vipermc.com",
         )
-        java_btn.callback = self._java
-        bedrock_btn = ui.Button(
-            label="Bedrock Edition",
-            style=discord.ButtonStyle.primary,
-            emoji="📱",
-            custom_id=CUSTOM_HOWTO_BEDROCK,
-        )
-        bedrock_btn.callback = self._bedrock
-        self.add_item(
-            _v2_card(
-                title=data.get("prompt_title", "How do you play?"),
-                body=data.get("prompt_body"),
-                rows=[ui.ActionRow(java_btn, bedrock_btn)],
-            )
-        )
-
-    async def _java(self, interaction: discord.Interaction) -> None:
-        await self._show_guide(interaction, "java")
-
-    async def _bedrock(self, interaction: discord.Interaction) -> None:
-        await self._show_guide(interaction, "bedrock")
-
-    async def _show_guide(self, interaction: discord.Interaction, edition: str) -> None:
-        try:
-            guide = (_info().get("how_to_play") or {}).get(edition) or {}
-            back = ui.Button(
-                label="Back",
-                style=discord.ButtonStyle.secondary,
-                emoji="⬅️",
-                custom_id=CUSTOM_HOWTO_BACK,
-            )
-            back.callback = self._back
-            view = _ephemeral_layout(
-                _v2_card(
-                    title=guide.get("title", edition.title()),
-                    body=guide.get("body"),
-                    image_url=guide.get("image_url"),
-                    footer="play.vipermc.com",
-                    rows=[ui.ActionRow(back)],
-                )
-            )
-            await interaction.response.edit_message(view=view)
-            log_tasks.info(
-                f"{interaction.user} ({interaction.user.id}) opened how-to {edition}"
-            )
-        except Exception as exc:
-            await _fail(interaction, component="info_howto_guide", exc=exc)
-
-    async def _back(self, interaction: discord.Interaction) -> None:
-        try:
-            await interaction.response.edit_message(view=HowToPlaySelectView())
-        except Exception as exc:
-            await _fail(interaction, component="info_howto_back", exc=exc)
+    )
 
 
 class RoleToggleSelect(ui.Select):
@@ -398,7 +342,7 @@ class InformationPanelView(ui.LayoutView):
     async def _how_to_play(self, interaction: discord.Interaction) -> None:
         try:
             await interaction.response.send_message(
-                view=HowToPlaySelectView(),
+                view=_how_to_play_view(),
                 ephemeral=True,
             )
             log_tasks.info(

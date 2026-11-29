@@ -1,7 +1,7 @@
 {
   "panel": {
     "title": "Welcome to Viper",
-    "body": "A cross-platform Minecraft network built for competitive and casual play alike.\n\nJoin with **`play.vipermc.com`**, then use the buttons below for everything you need.",
+    "body": "A Java Minecraft network built for competitive and casual play alike.\n\nJoin with **`play.vipermc.com`**, then use the buttons below for everything you need.",
     "image_url": null,
     "footer": "Viper MC · play.vipermc.com"
   },
@@ -23,18 +23,10 @@
     }
   ],
   "how_to_play": {
-    "prompt_title": "How do you play Minecraft?",
-    "prompt_body": "Pick your edition and we'll walk you through joining Viper.",
-    "java": {
-      "title": "Join on Java Edition",
-      "body": "**Steps**\n> **1.** Open Minecraft Java **1.8+** (1.20+ recommended)\n> **2.** Click **Multiplayer** → **Add Server**\n> **3.** Set Server Address to `play.vipermc.com`\n> **4.** Click **Done**, then join\n\n**Server info**\n> IP · `play.vipermc.com`\n> Name · Viper\n> Versions · 1.8+",
-      "image_url": null
-    },
-    "bedrock": {
-      "title": "Join on Bedrock Edition",
-      "body": "**Steps**\n> **1.** Open Minecraft Bedrock (mobile, console, or Win10/11)\n> **2.** Go to **Servers** (or **Add Server** on some devices)\n> **3.** Enter Address `play.vipermc.com` and Port `19132`\n> **4.** Save and join\n\n**Server info**\n> Address · `play.vipermc.com`\n> Port · `19132`\n> Name · Viper\n\n-# Some consoles need a friend already online or an external server list app.",
-      "image_url": null
-    }
+    "title": "How to Join",
+    "body": "**Steps**\n> **1.** Open Minecraft Java **1.8+** (1.20+ recommended)\n> **2.** Click **Multiplayer** → **Add Server**\n> **3.** Set Server Address to `play.vipermc.com`\n> **4.** Click **Done**, then join\n\n**Server info**\n> IP · `play.vipermc.com`\n> Name · Viper\n> Versions · 1.8+",
+    "image_url": null,
+    "footer": "play.vipermc.com"
   },
   "roles": {
     "title": "Notification Roles",
