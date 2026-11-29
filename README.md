@@ -24,6 +24,7 @@ Small Discord utility bot for Viper MC, patterned after Minecadia Utilities.
   - Link buttons (Website, Store, Crypto, …)
   - Preview + confirm before posting; optional target channel
 - **Rules panel** (`/send-message Rules`) — loads `assets/rules.json`, live V2 preview, edit header/rules before posting
+- **Server logs** — posts Components V2 cards to `LOGS_CHANNEL_ID` for guild events (joins/leaves/bans/timeouts, message edit/delete, channels, roles, invites, voice) plus slash commands, gateway status, and WARNING+ internal bot logs
 
 ## Setup
 
@@ -35,18 +36,22 @@ cp .env.example .env   # add DISCORD_TOKEN (and optional DISCORD_GUILD_ID)
 ./run.sh
 ```
 
-Enable the **Message Content Intent** for the bot in the Discord Developer Portal (required for chat helper).
+Enable these **Privileged Gateway Intents** in the Discord Developer Portal:
+- **Message Content Intent** (chat helper + message logs)
+- **Server Members Intent** (join/leave/role/nickname logs)
 
 Optional: drop a logo at `assets/Logo.png` for embed thumbnails/footers.
 
 ## Config
 
 - `.env` — `DISCORD_TOKEN`, optional `DISCORD_GUILD_ID`
-- `assets/config.json` — helper keywords/replies, channels, staff roles, presence, embed color
+- `assets/config.json` — helper keywords/replies, channels, staff roles, presence, embed color, `LOGS_CHANNEL_ID`
 - `assets/information.json` — Information panel copy, links, how-to guide, and role options (`role_id` required for each selectable role)
 - `assets/rules.json` — Discord rules title/body/sections/footer used by `/send-message Rules` and the Information hub Rules button
 
 Leave `HELPER_CHANNELS` empty to reply in all guild channels; otherwise list channel IDs.
+
+Set `LOGS_CHANNEL_ID` to your staff logs channel ID (leave `null` to disable Discord event logging).
 
 ## Commands
 
