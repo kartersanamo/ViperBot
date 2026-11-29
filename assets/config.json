@@ -1,6 +1,6 @@
 {
     "LOGO": "assets/Logo.png",
-    "FOOTER": "Viper Utility Bot",
+    "FOOTER": "Viper Bot",
     "EMBED_COLOR": "0x9B59B6",
     "PRESENCE": "play.vipermc.com",
     "COGS_LIST": [
@@ -11,22 +11,31 @@
         "Owner",
         "Manager",
         "Developer",
-        "Bot Developer",
-        "Administrator",
-        "Sr. Moderator",
-        "Moderator",
-        "Helper",
-        "Staff Team"
+        "Platform Admin",
+        "Head Admin",
+        "Senior Admin",
+        "Admin",
+        "Senior Mod",
+        "Mod+",
+        "Mod",
+        "Trial Mod",
+        "Chat Mod"
     ],
     "ADMIN_ROLES": [
         "*",
         "Owner",
         "Manager",
         "Developer",
-        "Bot Developer",
-        "Administrator"
+        "Platform Admin",
+        "Head Admin",
+        "Senior Admin",
+        "Admin"
     ],
-    "HELPER_CHANNELS": [],
+    "HELPER_CHANNELS": [
+        1576391067958378662,
+        1576391067958378663,
+        1576391068520292593
+    ],
     "HELPER_RESPONSES": {
         "ip": {
             "Title": "play.vipermc.com",
@@ -44,6 +53,5 @@
             "Title": "Viper Store",
             "Description": "## > https://vipermc.com/store\n\n*The store will release closer to when the server is open to the public.*"
         }
-    },
-    "_comment": "TOKEN is in .env. Leave HELPER_CHANNELS empty to reply in all channels; otherwise list channel snowflake IDs."
+    }
 }
