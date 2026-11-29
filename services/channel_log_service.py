@@ -21,9 +21,10 @@ def _accent(color: discord.Color | None = None) -> discord.Color:
         return discord.Color.green()
 
 
-def _truncate(text: str | None, limit: int = 900) -> str:
+def _truncate(text: str | None, limit: int = 280) -> str:
     if not text:
-        return "-# *(empty)*"
+        return "*(empty)*"
+    text = text.replace("\n", " ").strip()
     text = text.replace("```", "`\u200b``")
     if len(text) <= limit:
         return text
@@ -31,7 +32,7 @@ def _truncate(text: str | None, limit: int = 900) -> str:
 
 
 class ChannelLogService:
-    """Posts Components V2 log cards to the configured logs channel."""
+    """Posts compact Components V2 log lines to the configured logs channel."""
 
     COLORS = {
         "join": discord.Color.green(),
@@ -144,40 +145,35 @@ class ChannelLogService:
         kind: str = "info",
         thumbnail_url: str | None = None,
     ) -> ui.LayoutView:
+        del thumbnail_url  # kept in API for callers; compact logs never use avatars
         color = self.COLORS.get(kind, _accent())
-        heading = f"# {title}"
+
+        parts = [f"**{title}**"]
         if body:
-            heading = f"{heading}\n{body}"
+            parts.append(_truncate(body, 200))
 
-        children: list = []
-        if thumbnail_url:
-            children.append(
-                ui.Section(
-                    ui.TextDisplay(heading),
-                    accessory=ui.Thumbnail(thumbnail_url, description="Log"),
-                )
-            )
-        else:
-            children.append(ui.TextDisplay(heading))
+        detail_bits: list[str] = []
+        for name, value in (fields or [])[:8]:
+            cleaned = _truncate(value, 180)
+            # Skip empty / placeholder-only values
+            if cleaned in ("*(empty)*",):
+                continue
+            detail_bits.append(f"**{name}** {cleaned}")
 
-        if fields:
-            children.append(
-                ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small)
-            )
-            blocks = [f"**{name}**\n{_truncate(value)}" for name, value in fields[:12]]
-            children.append(ui.TextDisplay("\n\n".join(blocks)))
+        if detail_bits:
+            parts.append(" · ".join(detail_bits))
 
-        children.append(
-            ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small)
-        )
-        children.append(
-            ui.TextDisplay(
-                f"-# <t:{int(discord.utils.utcnow().timestamp())}:f> · Viper Logs"
-            )
-        )
+        text = " — ".join(parts) if len(parts) > 1 else parts[0]
+        # Hard cap so a single log stays one short card
+        text = _truncate(text, 480)
 
         view = ui.LayoutView(timeout=None)
-        view.add_item(ui.Container(*children, accent_colour=color))
+        view.add_item(
+            ui.Container(
+                ui.TextDisplay(text),
+                accent_colour=color,
+            )
+        )
         return view
 
     async def _run_worker(self) -> None:
@@ -238,9 +234,8 @@ class DiscordLogHandler(logging.Handler):
             message = self.format(record)
             kind = "error" if record.levelno >= logging.ERROR else "warning"
             self.service.enqueue(
-                f"Bot {record.levelname.title()}",
-                body=f"`{record.name}`",
-                fields=[("Message", message)],
+                record.levelname.title(),
+                body=f"`{record.name}` · {message}",
                 kind=kind,
             )
         except Exception:
