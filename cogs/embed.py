@@ -35,7 +35,6 @@ class Embed(commands.Cog):
 
         draft = EmbedDraft()
         target_message = None
-        extra_hint = None
 
         if message_id:
             if not message_id.isdigit():
@@ -73,12 +72,7 @@ class Embed(commands.Cog):
 
             if target_message.embeds:
                 draft = EmbedDraft.from_embed(target_message.embeds[0])
-            elif target_message.flags.components_v2:
-                extra_hint = (
-                    "-# Loaded a V2 message · preview starts fresh; "
-                    "**Update Message** will replace it"
-                )
-            else:
+            elif not target_message.flags.components_v2:
                 await interaction.response.send_message(
                     "`❌` That message has no embeds.", ephemeral=True
                 )
@@ -86,16 +80,11 @@ class Embed(commands.Cog):
 
             if target_message.author.id != interaction.client.user.id:
                 target_message = None
-                if extra_hint is None:
-                    extra_hint = (
-                        "-# Loaded embed preview · Send creates a new message"
-                    )
 
         view = EmbedEditorView(
             owner_id=interaction.user.id,
             draft=draft,
             target_message=target_message,
-            extra_hint=extra_hint,
         )
         await interaction.response.send_message(view=view, ephemeral=True)
 

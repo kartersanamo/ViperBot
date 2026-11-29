@@ -9,12 +9,6 @@ from core.config import ConfigManager
 from core.errors.logging import log_exception
 from core.loggers import log_tasks
 
-EDITOR_HINT = (
-    "**Embed Editor** — live **Components V2** preview above. Buttons edit the card instantly.\n"
-    "-# **Send Embed** posts a classic embed · **Send V2** posts this card\n"
-    "-# Only you can use these controls · closes after 15 minutes of inactivity"
-)
-
 COLOR_PRESETS = [
     ("Viper Green", "2ECC71"),
     ("Blurple", "5865F2"),
@@ -112,12 +106,12 @@ class EmbedDraft:
 
     def status_line(self) -> str:
         parts = [
-            f"Links `{len(self.buttons)}/5`",
-            f"Gallery `{len(self._gallery_urls())}/10`",
-            f"Spoiler `{'on' if self.spoiler else 'off'}`",
-            f"Timestamp `{'on' if self.timestamp else 'off'}`",
+            f"Links {len(self.buttons)}/5",
+            f"Gallery {len(self._gallery_urls())}/10",
+            f"Spoiler {'on' if self.spoiler else 'off'}",
+            f"Timestamp {'on' if self.timestamp else 'off'}",
         ]
-        return "-# " + " · ".join(parts)
+        return " · ".join(parts)
 
     def _gallery_urls(self) -> list[str]:
         urls: list[str] = []
@@ -1061,14 +1055,12 @@ class EmbedEditorView(ui.LayoutView):
         target_message: discord.Message | None = None,
         *,
         notice: str | None = None,
-        extra_hint: str | None = None,
     ):
         super().__init__(timeout=900)
         self.owner_id = owner_id
         self.draft = draft or EmbedDraft()
         self.target_message = target_message
         self.notice = notice
-        self.extra_hint = extra_hint
         self.rebuild()
 
     def build_manage_options(self) -> list[discord.SelectOption]:
@@ -1124,17 +1116,8 @@ class EmbedEditorView(ui.LayoutView):
 
         lines = []
         if self.notice:
-            lines.append(f"`✅` {self.notice}")
-        lines.append(EDITOR_HINT)
+            lines.append(f"✅ {self.notice}")
         lines.append(self.draft.status_line())
-        if self.target_message:
-            kind = "V2" if self.target_message.flags.components_v2 else "embed"
-            lines.append(
-                f"-# Updating {kind} message `{self.target_message.id}` "
-                f"in {self.target_message.channel.mention}"
-            )
-        if self.extra_hint:
-            lines.append(self.extra_hint)
         self.add_item(ui.TextDisplay("\n".join(lines)))
 
         self.add_item(
