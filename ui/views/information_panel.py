@@ -286,6 +286,8 @@ class InformationPanelView(ui.LayoutView):
         panel = data.get("panel", {})
         links = data.get("links") or []
 
+        action_buttons: list[ui.Button] = []
+
         howto = ui.Button(
             label="How to Play",
             style=discord.ButtonStyle.success,
@@ -293,13 +295,18 @@ class InformationPanelView(ui.LayoutView):
             custom_id=CUSTOM_HOWTO,
         )
         howto.callback = self._how_to_play
-        roles = ui.Button(
-            label="Roles",
-            style=discord.ButtonStyle.secondary,
-            emoji="👥",
-            custom_id=CUSTOM_ROLES,
-        )
-        roles.callback = self._roles
+        action_buttons.append(howto)
+
+        if _configured_roles():
+            roles = ui.Button(
+                label="Roles",
+                style=discord.ButtonStyle.secondary,
+                emoji="👥",
+                custom_id=CUSTOM_ROLES,
+            )
+            roles.callback = self._roles
+            action_buttons.append(roles)
+
         rules = ui.Button(
             label="Rules",
             style=discord.ButtonStyle.secondary,
@@ -307,6 +314,7 @@ class InformationPanelView(ui.LayoutView):
             custom_id=CUSTOM_RULES,
         )
         rules.callback = self._rules
+        action_buttons.append(rules)
 
         link_buttons: list[ui.Button] = []
         for link in links[:5]:
@@ -323,7 +331,7 @@ class InformationPanelView(ui.LayoutView):
                 )
             )
 
-        rows = [ui.ActionRow(howto, roles, rules)]
+        rows = [ui.ActionRow(*action_buttons)]
         if link_buttons:
             rows.append(ui.ActionRow(*link_buttons))
 
