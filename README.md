@@ -12,6 +12,7 @@ Small Discord utility bot for Viper MC, patterned after Minecadia Utilities.
 - Replies use Discord **Components V2** (`LayoutView` + accent container, logo thumbnail, link button)
 - Staff roles are ignored (same pattern as Minecadia Utilities)
 - 180s per-member cooldown on helper replies
+- **Embed editor** (`/embed`) — live preview, button + modal editing for title, description, author, footer, color presets, image/thumbnail, fields, timestamp; send here, send to channel, or update a loaded bot message
 
 ## Setup
 
@@ -36,5 +37,6 @@ Leave `HELPER_CHANNELS` empty to reply in all guild channels; otherwise list cha
 
 ## Commands
 
+- `/embed` — open the staff embed editor (optional `message_id` to load/edit)
 - `/viper-reload` — reload a cog
 - `/viper-sync` — re-sync slash commands

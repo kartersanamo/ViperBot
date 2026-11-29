@@ -4,7 +4,8 @@
     "EMBED_COLOR": "0x2ECC71",
     "PRESENCE": "play.vipermc.com",
     "COGS_LIST": [
-        "helper"
+        "helper",
+        "embed"
     ],
     "STAFF_ROLES": [
         "*",
