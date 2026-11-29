@@ -32,7 +32,7 @@ Small Discord utility bot for Viper MC, patterned after Minecadia Utilities.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # add DISCORD_TOKEN (and optional DISCORD_GUILD_ID)
+cp .env.example .env   # add DISCORD_TOKEN and DISCORD_GUILD_ID
 ./run.sh
 ```
 
@@ -44,7 +44,7 @@ Optional: drop a logo at `assets/Logo.png` for embed thumbnails/footers.
 
 ## Config
 
-- `.env` — `DISCORD_TOKEN`, optional `DISCORD_GUILD_ID`
+- `.env` — `DISCORD_TOKEN` and `DISCORD_GUILD_ID` (slash commands sync to this guild only; previously registered global commands must be removed separately)
 - `assets/config.json` — helper keywords/replies, channels, staff roles, presence, embed color, `LOGS_CHANNEL_ID`
 - `assets/information.json` — Information panel copy, links, how-to guide, and role options (`role_id` required for each selectable role)
 - `assets/rules.json` — Discord rules title/body/sections/footer used by `/send-message Rules` and the Information hub Rules button

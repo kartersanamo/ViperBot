@@ -48,24 +48,16 @@ async def _sync_tree(
     bot: "commands.Bot",
     warn,
     *,
-    guild: discord.Object | None = None,
+    guild: discord.Object,
 ) -> list[discord.app_commands.AppCommand]:
-    label = f"guild {guild.id}" if guild is not None else "global"
+    label = f"guild {guild.id}"
     last_exc: discord.HTTPException | None = None
 
     for attempt in range(1, MAX_SYNC_ATTEMPTS + 1):
         try:
-            if guild is None:
-                return await bot.tree.sync()
             return await bot.tree.sync(guild=guild)
         except discord.HTTPException as exc:
             last_exc = exc
-            if guild is None and exc.code == 50240:
-                warn(
-                    "Global command sync incomplete — Discord Activities Entry Point "
-                    "must stay registered (50240)."
-                )
-                return []
             if _is_retryable_sync_error(exc) and attempt < MAX_SYNC_ATTEMPTS:
                 delay = RETRY_BASE_DELAY_SECONDS * attempt
                 warn(
@@ -90,24 +82,14 @@ async def sync_guild_commands(
     *,
     config_guild_id: int | str | None = None,
     log=None,
-    also_sync_global: bool = True,
 ) -> list[discord.app_commands.AppCommand]:
     info = log.info if log else _logger.info
     warn = log.warning if log else _logger.warning
 
     guild_id = resolve_guild_id(config_guild_id)
     if guild_id is None:
-        warn("DISCORD_GUILD_ID not set — falling back to global sync only")
-        try:
-            synced = await _sync_tree(bot, warn)
-        except discord.HTTPException as exc:
-            warn(
-                "Global command sync failed after retries (%s) — bot will continue.",
-                getattr(exc, "status", exc.code),
-            )
-            return []
-        info("Globally synced %s commands: %s", len(synced), format_command_names(synced))
-        return synced
+        warn("DISCORD_GUILD_ID not set — skipping command sync; global sync is disabled")
+        return []
 
     if not bot.application_id:
         warn("application_id not ready — skipping command sync")
@@ -130,17 +112,4 @@ async def sync_guild_commands(
         guild_id,
         format_command_names(guild_cmds),
     )
-
-    if also_sync_global:
-        try:
-            synced = await _sync_tree(bot, warn)
-        except discord.HTTPException as exc:
-            warn(
-                "Global command sync failed after retries (%s) — guild commands are synced.",
-                getattr(exc, "status", exc.code),
-            )
-            return guild_cmds
-        info("Globally synced %s commands: %s", len(synced), format_command_names(synced))
-        return synced
-
     return guild_cmds
