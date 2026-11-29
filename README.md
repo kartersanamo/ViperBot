@@ -17,12 +17,13 @@ Small Discord utility bot for Viper MC, patterned after Minecadia Utilities.
   - **Link buttons**, **gallery images**, and **V2 spoiler**
   - **Send Embed** (classic embed + link buttons) or **Send V2** (posts the preview card)
   - Send to another channel, or update a loaded bot message
-- **Information hub** (`/send-message`) — staff posts a persistent Components V2 welcome panel with:
+- **Information hub** (`/send-message Information`) — staff posts a persistent Components V2 welcome panel with:
   - **How to Play** (Java join guide)
   - **Roles** (toggle notification roles from config)
-  - **Rules** (Discord rules card)
+  - **Rules** (reads `assets/rules.json`)
   - Link buttons (Website, Store, Crypto, …)
   - Preview + confirm before posting; optional target channel
+- **Rules panel** (`/send-message Rules`) — loads `assets/rules.json`, live V2 preview, edit header/rules before posting
 
 ## Setup
 
@@ -42,13 +43,14 @@ Optional: drop a logo at `assets/Logo.png` for embed thumbnails/footers.
 
 - `.env` — `DISCORD_TOKEN`, optional `DISCORD_GUILD_ID`
 - `assets/config.json` — helper keywords/replies, channels, staff roles, presence, embed color
-- `assets/information.json` — `/send-message` Information panel copy, links, how-to guides, rules, and role options (`role_id` required for each selectable role)
+- `assets/information.json` — Information panel copy, links, how-to guide, and role options (`role_id` required for each selectable role)
+- `assets/rules.json` — Discord rules title/body/sections/footer used by `/send-message Rules` and the Information hub Rules button
 
 Leave `HELPER_CHANNELS` empty to reply in all guild channels; otherwise list channel IDs.
 
 ## Commands
 
 - `/embed` — open the staff embed editor (optional `message_id` to load/edit)
-- `/send-message` — staff-only; preview and post the Information hub (`option`, optional `channel`)
+- `/send-message` — staff-only; `Information` or `Rules` (`option`, optional `channel`)
 - `/viper-reload` — reload a cog
 - `/viper-sync` — re-sync slash commands

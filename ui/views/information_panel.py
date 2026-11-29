@@ -371,22 +371,11 @@ class InformationPanelView(ui.LayoutView):
 
     async def _rules(self, interaction: discord.Interaction) -> None:
         try:
-            data = _info().get("rules", {})
-            sections = data.get("sections") or []
-            blocks = [
-                f"**{section.get('name')}**\n{section.get('value')}"
-                for section in sections
-                if section.get("name") and section.get("value")
-            ]
+            from ui.views.rules_editor import RulesDraft
+
+            draft = RulesDraft.from_config()
             await interaction.response.send_message(
-                view=_ephemeral_layout(
-                    _v2_card(
-                        title=data.get("title", "Rules"),
-                        body=data.get("body"),
-                        extra_blocks=blocks,
-                        footer=data.get("footer"),
-                    )
-                ),
+                view=_ephemeral_layout(draft.to_v2_container()),
                 ephemeral=True,
             )
             log_tasks.info(

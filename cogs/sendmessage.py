@@ -11,6 +11,7 @@ from core.errors.logging import log_exception
 from core.loggers import log_tasks
 from services.permission_service import is_staff
 from ui.views.information_panel import InformationPanelView, send_information_panel
+from ui.views.rules_editor import RulesDraft, RulesEditorView
 
 
 def _accent() -> discord.Color:
@@ -175,7 +176,7 @@ class SendMessage(commands.Cog):
 
     @app_commands.command(
         name="send-message",
-        description="Post a Viper information hub into a channel",
+        description="Post a Viper panel into a channel",
     )
     @app_commands.describe(
         option="Which panel to post",
@@ -185,7 +186,7 @@ class SendMessage(commands.Cog):
     async def send_message(
         self,
         interaction: discord.Interaction,
-        option: Literal["Information"],
+        option: Literal["Information", "Rules"],
         channel: discord.TextChannel | None = None,
     ):
         if interaction.guild is None:
@@ -222,6 +223,15 @@ class SendMessage(commands.Cog):
                 )
                 return
 
+        if option == "Rules":
+            view = RulesEditorView(
+                owner_id=interaction.user.id,
+                destination=destination,
+                draft=RulesDraft.from_config(),
+            )
+            await interaction.response.send_message(view=view, ephemeral=True)
+            return
+
         view = SendConfirmView(
             owner_id=interaction.user.id,
             option=option,
@@ -232,5 +242,6 @@ class SendMessage(commands.Cog):
 
 async def setup(client: commands.Bot) -> None:
     ConfigManager._extra_files.pop("information", None)
+    ConfigManager._extra_files.pop("rules", None)
     client.add_view(InformationPanelView())
     await client.add_cog(SendMessage(client))

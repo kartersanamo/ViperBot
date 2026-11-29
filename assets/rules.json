@@ -1,0 +1,44 @@
+{
+  "title": "Viper Discord Rules",
+  "body": "Breaking these can result in mutes, kicks, or bans. Staff decisions are final.",
+  "sections": [
+    {
+      "name": "1. Respect",
+      "value": "No harassment, hate speech, or derogatory language — toward anyone."
+    },
+    {
+      "name": "2. No advertising",
+      "value": "Don't promote other servers, Discord invites, or products (including DMs)."
+    },
+    {
+      "name": "3. No spam",
+      "value": "No flooding, mass mentions, or repeated copy-paste."
+    },
+    {
+      "name": "4. No threats",
+      "value": "DDoS, doxxing, swatting, or any malicious threat is an instant ban."
+    },
+    {
+      "name": "5. Keep it clean",
+      "value": "No NSFW, gore, or otherwise inappropriate content or links."
+    },
+    {
+      "name": "6. Don't waste staff time",
+      "value": "Ticket / support trolling or false reports will get permissions revoked."
+    },
+    {
+      "name": "7. Don't misuse bots",
+      "value": "Abuse of bot commands or automation can lead to a ban."
+    },
+    {
+      "name": "8. No drama",
+      "value": "Take arguments elsewhere. This Discord isn't the place for it."
+    },
+    {
+      "name": "9. Use common sense",
+      "value": "If it feels wrong, don't do it. Ask staff when unsure."
+    }
+  ],
+  "footer": "In-game rules are posted on vipermc.com when each gamemode launches.",
+  "image_url": null
+}
