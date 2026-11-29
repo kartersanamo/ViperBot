@@ -1,7 +1,7 @@
 {
     "LOGO": "assets/Logo.png",
     "FOOTER": "Viper Bot",
-    "EMBED_COLOR": "0x9B59B6",
+    "EMBED_COLOR": "0x2ECC71",
     "PRESENCE": "play.vipermc.com",
     "COGS_LIST": [
         "helper"
@@ -38,20 +38,27 @@
     ],
     "HELPER_RESPONSES": {
         "ip": {
-            "Title": "play.vipermc.com",
-            "Description": "Join Viper with the IP above!"
+            "title": "Server IP",
+            "value": "play.vipermc.com",
+            "body": "Join Viper with the IP above."
         },
         "website": {
-            "Title": "Viper Website",
-            "Description": "## > https://vipermc.com"
+            "title": "Website",
+            "body": "Everything you need about Viper.",
+            "url": "https://vipermc.com",
+            "button_label": "Open Website"
         },
         "crypto": {
-            "Title": "Viper Crypto Store",
-            "Description": "## > https://vipermc.com/crypto\n\n*The crypto store will release closer to when the server is open to the public.*"
+            "title": "Crypto Store",
+            "body": "Releases closer to when the server is open to the public.",
+            "url": "https://vipermc.com/crypto",
+            "button_label": "Open Crypto Store"
         },
         "store": {
-            "Title": "Viper Store",
-            "Description": "## > https://vipermc.com/store\n\n*The store will release closer to when the server is open to the public.*"
+            "title": "Store",
+            "body": "Releases closer to when the server is open to the public.",
+            "url": "https://vipermc.com/store",
+            "button_label": "Open Store"
         }
     }
 }

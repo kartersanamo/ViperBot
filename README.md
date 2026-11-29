@@ -9,6 +9,7 @@ Small Discord utility bot for Viper MC, patterned after Minecadia Utilities.
   - `website` → https://vipermc.com
   - `store` → https://vipermc.com/store (with pre-release note)
   - `crypto` → https://vipermc.com/crypto (with pre-release note)
+- Replies use Discord **Components V2** (`LayoutView` + accent container, logo thumbnail, link button)
 - Staff roles are ignored (same pattern as Minecadia Utilities)
 - 180s per-member cooldown on helper replies
 
