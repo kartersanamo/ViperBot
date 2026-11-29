@@ -10,8 +10,8 @@ from core.errors.logging import log_exception
 from core.loggers import log_tasks
 
 EDITOR_HINT = (
-    "**Embed Editor** — tap a button to edit. The preview updates instantly.\n"
-    "-# Embed preview stays classic · **Send V2** posts a Components V2 card\n"
+    "**Embed Editor** — live **Components V2** preview above. Buttons edit the card instantly.\n"
+    "-# **Send Embed** posts a classic embed · **Send V2** posts this card\n"
     "-# Only you can use these controls · closes after 15 minutes of inactivity"
 )
 
@@ -171,7 +171,7 @@ class EmbedDraft:
             )
         return view
 
-    def to_v2_layout(self) -> ui.LayoutView:
+    def to_v2_container(self) -> ui.Container:
         children: list = []
         heading_lines: list[str] = []
         if self.title:
@@ -187,7 +187,7 @@ class EmbedDraft:
         if self.description:
             heading_lines.append(self.description)
 
-        heading = "\n".join(heading_lines) if heading_lines else "-# Viper"
+        heading = "\n".join(heading_lines) if heading_lines else "-# Empty preview — add content below"
         thumb = self.thumbnail_url or self.author_icon
         if thumb:
             children.append(
@@ -203,9 +203,9 @@ class EmbedDraft:
             children.append(
                 ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small)
             )
-            field_blocks = []
-            for item in self.fields[:25]:
-                field_blocks.append(f"**{item['name']}**\n{item['value']}")
+            field_blocks = [
+                f"**{item['name']}**\n{item['value']}" for item in self.fields[:25]
+            ]
             children.append(ui.TextDisplay("\n\n".join(field_blocks)))
 
         gallery_urls = self._gallery_urls()
@@ -247,14 +247,15 @@ class EmbedDraft:
                 )
             )
 
-        view = ui.LayoutView(timeout=None)
-        view.add_item(
-            ui.Container(
-                *children,
-                accent_colour=self.color,
-                spoiler=self.spoiler,
-            )
+        return ui.Container(
+            *children,
+            accent_colour=self.color,
+            spoiler=self.spoiler,
         )
+
+    def to_v2_layout(self) -> ui.LayoutView:
+        view = ui.LayoutView(timeout=None)
+        view.add_item(self.to_v2_container())
         return view
 
 
@@ -277,8 +278,7 @@ async def _update_draft_message(message: discord.Message, draft: EmbedDraft) -> 
     if message.flags.components_v2:
         await message.edit(content=None, embed=None, view=draft.to_v2_layout())
         return
-    kwargs: dict = {"embed": draft.to_embed(), "view": draft.to_link_view()}
-    await message.edit(**kwargs)
+    await message.edit(embed=draft.to_embed(), view=draft.to_link_view())
 
 
 class ContentModal(ui.Modal, title="Content"):
@@ -681,31 +681,281 @@ class LinkModal(ui.Modal, title="Link Button"):
             )
 
 
-class SendChannelView(ui.View):
+class _EditorButton(ui.Button):
+    def __init__(
+        self,
+        editor: EmbedEditorView,
+        *,
+        label: str,
+        style: discord.ButtonStyle,
+        disabled: bool = False,
+    ):
+        super().__init__(label=label, style=style, disabled=disabled)
+        self.editor = editor
+
+    async def callback(self, interaction: discord.Interaction):
+        raise NotImplementedError
+
+
+class ContentButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Content", style=discord.ButtonStyle.primary)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await interaction.response.send_modal(ContentModal(self.editor))
+
+
+class AuthorButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Author", style=discord.ButtonStyle.secondary)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await interaction.response.send_modal(AuthorModal(self.editor))
+
+
+class FooterButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Footer", style=discord.ButtonStyle.secondary)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await interaction.response.send_modal(FooterModal(self.editor))
+
+
+class ColorButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Color", style=discord.ButtonStyle.secondary)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await interaction.response.send_modal(ColorModal(self.editor))
+
+
+class ImageButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Image", style=discord.ButtonStyle.secondary)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await interaction.response.send_modal(MediaModal(self.editor, "image"))
+
+
+class ThumbnailButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Thumbnail", style=discord.ButtonStyle.secondary)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await interaction.response.send_modal(MediaModal(self.editor, "thumbnail"))
+
+
+class AddFieldButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Add Field", style=discord.ButtonStyle.secondary)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await interaction.response.send_modal(FieldModal(self.editor))
+
+
+class AddLinkButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Add Link", style=discord.ButtonStyle.secondary)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await interaction.response.send_modal(LinkModal(self.editor))
+
+
+class ManageSelect(ui.Select):
+    def __init__(self, editor: EmbedEditorView):
+        options = editor.build_manage_options()
+        disabled = len(options) == 1 and options[0].value == "none"
+        super().__init__(
+            placeholder=(
+                "Nothing to manage yet"
+                if disabled
+                else "Manage fields, links & gallery"
+            ),
+            min_values=1,
+            max_values=1,
+            options=options,
+            disabled=disabled,
+        )
+        self.editor = editor
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        value = self.values[0]
+        if value == "none":
+            await interaction.response.defer()
+            return
+        action, index_raw = value.split(":", 1)
+        index = int(index_raw)
+
+        if action == "field-remove":
+            if 0 <= index < len(self.editor.draft.fields):
+                removed = self.editor.draft.fields.pop(index)
+                await self.editor.refresh(
+                    interaction, notice=f"Removed field “{removed['name']}”"
+                )
+            else:
+                await self.editor.refresh(interaction)
+            return
+        if action == "field-edit" and 0 <= index < len(self.editor.draft.fields):
+            await interaction.response.send_modal(FieldModal(self.editor, index))
+            return
+        if action == "link-remove":
+            if 0 <= index < len(self.editor.draft.buttons):
+                removed = self.editor.draft.buttons.pop(index)
+                await self.editor.refresh(
+                    interaction, notice=f"Removed link “{removed['label']}”"
+                )
+            else:
+                await self.editor.refresh(interaction)
+            return
+        if action == "link-edit" and 0 <= index < len(self.editor.draft.buttons):
+            await interaction.response.send_modal(LinkModal(self.editor, index))
+            return
+        if action == "gallery-remove":
+            if 0 <= index < len(self.editor.draft.gallery):
+                self.editor.draft.gallery.pop(index)
+                await self.editor.refresh(interaction, notice="Removed gallery image")
+            else:
+                await self.editor.refresh(interaction)
+            return
+        await self.editor.refresh(interaction)
+
+
+class SendEmbedButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Send Embed", style=discord.ButtonStyle.success)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await self.editor.send_here(interaction, as_v2=False)
+
+
+class SendV2Button(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Send V2", style=discord.ButtonStyle.primary)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await self.editor.send_here(interaction, as_v2=True)
+
+
+class ToChannelButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="To Channel", style=discord.ButtonStyle.success)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await interaction.response.edit_message(view=SendFormatLayout(self.editor))
+
+
+class UpdateButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(
+            editor,
+            label="Update Message",
+            style=discord.ButtonStyle.primary,
+            disabled=editor.target_message is None,
+        )
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await self.editor.update_target(interaction)
+
+
+class GalleryButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Gallery+", style=discord.ButtonStyle.secondary)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await interaction.response.send_modal(MediaModal(self.editor, "gallery"))
+
+
+class TimestampButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Timestamp", style=discord.ButtonStyle.secondary)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        self.editor.draft.timestamp = not self.editor.draft.timestamp
+        state = "on" if self.editor.draft.timestamp else "off"
+        await self.editor.refresh(interaction, notice=f"Timestamp turned {state}")
+
+
+class SpoilerButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="V2 Spoiler", style=discord.ButtonStyle.secondary)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        self.editor.draft.spoiler = not self.editor.draft.spoiler
+        state = "on" if self.editor.draft.spoiler else "off"
+        await self.editor.refresh(interaction, notice=f"V2 spoiler turned {state}")
+
+
+class ResetButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Reset", style=discord.ButtonStyle.danger)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        self.editor.draft = EmbedDraft()
+        await self.editor.refresh(interaction, notice="Editor reset")
+
+
+class CloseButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Close", style=discord.ButtonStyle.danger)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        self.editor.stop()
+        closed = ui.LayoutView(timeout=None)
+        closed.add_item(ui.TextDisplay("Embed editor closed."))
+        await interaction.response.edit_message(view=closed)
+
+
+class SendChannelSelect(ui.ChannelSelect):
     def __init__(self, editor: EmbedEditorView, *, as_v2: bool):
-        super().__init__(timeout=180)
+        super().__init__(
+            channel_types=[discord.ChannelType.text, discord.ChannelType.news],
+            placeholder="Choose a channel",
+            min_values=1,
+            max_values=1,
+        )
         self.editor = editor
         self.as_v2 = as_v2
 
-    async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        if interaction.user.id != self.editor.owner_id:
-            await interaction.response.send_message(
-                "`❌` Only the editor owner can use this.", ephemeral=True
-            )
-            return False
-        return True
-
-    @ui.select(
-        cls=ui.ChannelSelect,
-        channel_types=[discord.ChannelType.text, discord.ChannelType.news],
-        placeholder="Choose a channel",
-        min_values=1,
-        max_values=1,
-    )
-    async def channel_select(
-        self, interaction: discord.Interaction, select: ui.ChannelSelect
-    ):
-        channel = select.values[0]
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        channel = self.values[0]
         if not isinstance(channel, discord.abc.Messageable):
             await interaction.response.send_message(
                 "`❌` That channel cannot receive messages.", ephemeral=True
@@ -740,63 +990,89 @@ class SendChannelView(ui.View):
                 "`❌` Failed to send the message.", ephemeral=True
             )
 
-    @ui.button(label="Back", style=discord.ButtonStyle.secondary)
-    async def back(self, interaction: discord.Interaction, button: ui.Button):
+
+class BackToEditorButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="Back", style=discord.ButtonStyle.secondary)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
         await self.editor.refresh(interaction)
 
 
-class SendFormatView(ui.View):
+class AsEmbedFormatButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="As Embed", style=discord.ButtonStyle.success)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await interaction.response.edit_message(
+            view=SendChannelLayout(self.editor, as_v2=False)
+        )
+
+
+class AsV2FormatButton(_EditorButton):
+    def __init__(self, editor: EmbedEditorView):
+        super().__init__(editor, label="As V2 Card", style=discord.ButtonStyle.primary)
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await self.editor.ensure_owner(interaction):
+            return
+        await interaction.response.edit_message(
+            view=SendChannelLayout(self.editor, as_v2=True)
+        )
+
+
+class SendFormatLayout(ui.LayoutView):
     def __init__(self, editor: EmbedEditorView):
         super().__init__(timeout=180)
         self.editor = editor
-
-    async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        if interaction.user.id != self.editor.owner_id:
-            await interaction.response.send_message(
-                "`❌` Only the editor owner can use this.", ephemeral=True
+        self.add_item(
+            ui.TextDisplay(
+                "**Send to another channel** — choose the format first."
             )
-            return False
-        return True
-
-    @ui.button(label="As Embed", style=discord.ButtonStyle.success)
-    async def as_embed(self, interaction: discord.Interaction, button: ui.Button):
-        await interaction.response.edit_message(
-            content="**Pick a channel** for the classic embed.",
-            embed=self.editor.draft.to_embed(),
-            view=SendChannelView(self.editor, as_v2=False),
+        )
+        self.add_item(
+            ui.ActionRow(
+                AsEmbedFormatButton(editor),
+                AsV2FormatButton(editor),
+                BackToEditorButton(editor),
+            )
         )
 
-    @ui.button(label="As V2 Card", style=discord.ButtonStyle.primary)
-    async def as_v2(self, interaction: discord.Interaction, button: ui.Button):
-        await interaction.response.edit_message(
-            content="**Pick a channel** for the Components V2 card.",
-            embed=self.editor.draft.to_embed(),
-            view=SendChannelView(self.editor, as_v2=True),
-        )
 
-    @ui.button(label="Back", style=discord.ButtonStyle.secondary)
-    async def back(self, interaction: discord.Interaction, button: ui.Button):
-        await self.editor.refresh(interaction)
+class SendChannelLayout(ui.LayoutView):
+    def __init__(self, editor: EmbedEditorView, *, as_v2: bool):
+        super().__init__(timeout=180)
+        self.editor = editor
+        kind = "Components V2 card" if as_v2 else "classic embed"
+        self.add_item(ui.TextDisplay(f"**Pick a channel** for the {kind}."))
+        self.add_item(ui.ActionRow(SendChannelSelect(editor, as_v2=as_v2)))
+        self.add_item(ui.ActionRow(BackToEditorButton(editor)))
 
 
-class EmbedEditorView(ui.View):
+class EmbedEditorView(ui.LayoutView):
     def __init__(
         self,
         owner_id: int,
         draft: EmbedDraft | None = None,
         target_message: discord.Message | None = None,
+        *,
+        notice: str | None = None,
+        extra_hint: str | None = None,
     ):
         super().__init__(timeout=900)
         self.owner_id = owner_id
         self.draft = draft or EmbedDraft()
         self.target_message = target_message
-        self.update_button.disabled = target_message is None
-        self._sync_manage_select()
+        self.notice = notice
+        self.extra_hint = extra_hint
+        self.rebuild()
 
-    def _sync_manage_select(self) -> None:
-        self.manage_select.options.clear()
+    def build_manage_options(self) -> list[discord.SelectOption]:
         options: list[discord.SelectOption] = []
-
         for index, item in enumerate(self.draft.fields[:6]):
             label = item["name"][:70] or f"Field {index + 1}"
             options.append(
@@ -812,7 +1088,6 @@ class EmbedEditorView(ui.View):
                     value=f"field-remove:{index}",
                 )
             )
-
         for index, item in enumerate(self.draft.buttons[:5]):
             label = item["label"][:70]
             options.append(
@@ -828,7 +1103,6 @@ class EmbedEditorView(ui.View):
                     value=f"link-remove:{index}",
                 )
             )
-
         for index, url in enumerate(self.draft.gallery[:5]):
             options.append(
                 discord.SelectOption(
@@ -837,20 +1111,68 @@ class EmbedEditorView(ui.View):
                     description=url[:100],
                 )
             )
-
         if not options:
-            self.manage_select.disabled = True
-            self.manage_select.placeholder = "Nothing to manage yet"
-            self.manage_select.options.append(
-                discord.SelectOption(label="Nothing to manage", value="none")
+            return [discord.SelectOption(label="Nothing to manage", value="none")]
+        return options[:25]
+
+    def rebuild(self) -> None:
+        self.clear_items()
+        self.add_item(self.draft.to_v2_container())
+        self.add_item(
+            ui.Separator(visible=True, spacing=discord.SeparatorSpacing.large)
+        )
+
+        lines = []
+        if self.notice:
+            lines.append(f"`✅` {self.notice}")
+        lines.append(EDITOR_HINT)
+        lines.append(self.draft.status_line())
+        if self.target_message:
+            kind = "V2" if self.target_message.flags.components_v2 else "embed"
+            lines.append(
+                f"-# Updating {kind} message `{self.target_message.id}` "
+                f"in {self.target_message.channel.mention}"
             )
-            return
+        if self.extra_hint:
+            lines.append(self.extra_hint)
+        self.add_item(ui.TextDisplay("\n".join(lines)))
 
-        self.manage_select.disabled = False
-        self.manage_select.placeholder = "Manage fields, links & gallery"
-        self.manage_select.options.extend(options[:25])
+        self.add_item(
+            ui.ActionRow(
+                ContentButton(self),
+                AuthorButton(self),
+                FooterButton(self),
+                ColorButton(self),
+            )
+        )
+        self.add_item(
+            ui.ActionRow(
+                ImageButton(self),
+                ThumbnailButton(self),
+                AddFieldButton(self),
+                AddLinkButton(self),
+            )
+        )
+        self.add_item(ui.ActionRow(ManageSelect(self)))
+        self.add_item(
+            ui.ActionRow(
+                SendEmbedButton(self),
+                SendV2Button(self),
+                ToChannelButton(self),
+                UpdateButton(self),
+            )
+        )
+        self.add_item(
+            ui.ActionRow(
+                GalleryButton(self),
+                TimestampButton(self),
+                SpoilerButton(self),
+                ResetButton(self),
+                CloseButton(self),
+            )
+        )
 
-    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+    async def ensure_owner(self, interaction: discord.Interaction) -> bool:
         if interaction.user.id != self.owner_id:
             await interaction.response.send_message(
                 "`❌` Only the editor owner can use this.", ephemeral=True
@@ -859,8 +1181,8 @@ class EmbedEditorView(ui.View):
         return True
 
     async def on_timeout(self) -> None:
-        for child in self.children:
-            child.disabled = True
+        self.clear_items()
+        self.add_item(ui.TextDisplay("Embed editor timed out. Run `/embed` again."))
 
     async def refresh(
         self,
@@ -868,24 +1190,11 @@ class EmbedEditorView(ui.View):
         *,
         notice: str | None = None,
     ) -> None:
-        self._sync_manage_select()
-        content = EDITOR_HINT
-        if notice:
-            content = f"`✅` {notice}\n{EDITOR_HINT}"
-        content += f"\n{self.draft.status_line()}"
-        if self.target_message:
-            kind = "V2" if self.target_message.flags.components_v2 else "embed"
-            content += (
-                f"\n-# Updating {kind} message `{self.target_message.id}` "
-                f"in {self.target_message.channel.mention}"
-            )
-        await interaction.response.edit_message(
-            content=content,
-            embed=self.draft.to_embed(),
-            view=self,
-        )
+        self.notice = notice
+        self.rebuild()
+        await interaction.response.edit_message(view=self)
 
-    async def _send_here(self, interaction: discord.Interaction, *, as_v2: bool) -> None:
+    async def send_here(self, interaction: discord.Interaction, *, as_v2: bool) -> None:
         if not self.draft.is_sendable():
             await interaction.response.send_message(
                 "`❌` Add some content before sending.", ephemeral=True
@@ -918,104 +1227,7 @@ class EmbedEditorView(ui.View):
                 "`❌` Failed to send the message.", ephemeral=True
             )
 
-    @ui.button(label="Content", style=discord.ButtonStyle.primary, row=0)
-    async def content_button(self, interaction: discord.Interaction, button: ui.Button):
-        await interaction.response.send_modal(ContentModal(self))
-
-    @ui.button(label="Author", style=discord.ButtonStyle.secondary, row=0)
-    async def author_button(self, interaction: discord.Interaction, button: ui.Button):
-        await interaction.response.send_modal(AuthorModal(self))
-
-    @ui.button(label="Footer", style=discord.ButtonStyle.secondary, row=0)
-    async def footer_button(self, interaction: discord.Interaction, button: ui.Button):
-        await interaction.response.send_modal(FooterModal(self))
-
-    @ui.button(label="Color", style=discord.ButtonStyle.secondary, row=0)
-    async def color_button(self, interaction: discord.Interaction, button: ui.Button):
-        await interaction.response.send_modal(ColorModal(self))
-
-    @ui.button(label="Image", style=discord.ButtonStyle.secondary, row=1)
-    async def image_button(self, interaction: discord.Interaction, button: ui.Button):
-        await interaction.response.send_modal(MediaModal(self, "image"))
-
-    @ui.button(label="Thumbnail", style=discord.ButtonStyle.secondary, row=1)
-    async def thumbnail_button(self, interaction: discord.Interaction, button: ui.Button):
-        await interaction.response.send_modal(MediaModal(self, "thumbnail"))
-
-    @ui.button(label="Add Field", style=discord.ButtonStyle.secondary, row=1)
-    async def add_field_button(self, interaction: discord.Interaction, button: ui.Button):
-        await interaction.response.send_modal(FieldModal(self))
-
-    @ui.button(label="Add Link", style=discord.ButtonStyle.secondary, row=1)
-    async def add_link_button(self, interaction: discord.Interaction, button: ui.Button):
-        await interaction.response.send_modal(LinkModal(self))
-
-    @ui.select(
-        placeholder="Nothing to manage yet",
-        row=2,
-        min_values=1,
-        max_values=1,
-        options=[discord.SelectOption(label="Nothing to manage", value="none")],
-    )
-    async def manage_select(self, interaction: discord.Interaction, select: ui.Select):
-        value = select.values[0]
-        if value == "none":
-            await interaction.response.defer()
-            return
-        action, index_raw = value.split(":", 1)
-        index = int(index_raw)
-
-        if action == "field-remove":
-            if 0 <= index < len(self.draft.fields):
-                removed = self.draft.fields.pop(index)
-                await self.refresh(
-                    interaction, notice=f"Removed field “{removed['name']}”"
-                )
-            else:
-                await self.refresh(interaction)
-            return
-        if action == "field-edit" and 0 <= index < len(self.draft.fields):
-            await interaction.response.send_modal(FieldModal(self, index))
-            return
-        if action == "link-remove":
-            if 0 <= index < len(self.draft.buttons):
-                removed = self.draft.buttons.pop(index)
-                await self.refresh(
-                    interaction, notice=f"Removed link “{removed['label']}”"
-                )
-            else:
-                await self.refresh(interaction)
-            return
-        if action == "link-edit" and 0 <= index < len(self.draft.buttons):
-            await interaction.response.send_modal(LinkModal(self, index))
-            return
-        if action == "gallery-remove":
-            if 0 <= index < len(self.draft.gallery):
-                self.draft.gallery.pop(index)
-                await self.refresh(interaction, notice="Removed gallery image")
-            else:
-                await self.refresh(interaction)
-            return
-        await self.refresh(interaction)
-
-    @ui.button(label="Send Embed", style=discord.ButtonStyle.success, row=3)
-    async def send_embed_button(self, interaction: discord.Interaction, button: ui.Button):
-        await self._send_here(interaction, as_v2=False)
-
-    @ui.button(label="Send V2", style=discord.ButtonStyle.primary, row=3)
-    async def send_v2_button(self, interaction: discord.Interaction, button: ui.Button):
-        await self._send_here(interaction, as_v2=True)
-
-    @ui.button(label="To Channel", style=discord.ButtonStyle.success, row=3)
-    async def send_to_button(self, interaction: discord.Interaction, button: ui.Button):
-        await interaction.response.edit_message(
-            content="**Send to another channel** — choose the format first.",
-            embed=self.draft.to_embed(),
-            view=SendFormatView(self),
-        )
-
-    @ui.button(label="Update Message", style=discord.ButtonStyle.primary, row=3)
-    async def update_button(self, interaction: discord.Interaction, button: ui.Button):
+    async def update_target(self, interaction: discord.Interaction) -> None:
         if self.target_message is None:
             await interaction.response.send_message(
                 "`❌` No message loaded to update. Send a new one instead.",
@@ -1040,33 +1252,3 @@ class EmbedEditorView(ui.View):
             await interaction.response.send_message(
                 "`❌` Failed to update that message.", ephemeral=True
             )
-
-    @ui.button(label="Gallery+", style=discord.ButtonStyle.secondary, row=4)
-    async def gallery_button(self, interaction: discord.Interaction, button: ui.Button):
-        await interaction.response.send_modal(MediaModal(self, "gallery"))
-
-    @ui.button(label="Timestamp", style=discord.ButtonStyle.secondary, row=4)
-    async def timestamp_button(self, interaction: discord.Interaction, button: ui.Button):
-        self.draft.timestamp = not self.draft.timestamp
-        state = "on" if self.draft.timestamp else "off"
-        await self.refresh(interaction, notice=f"Timestamp turned {state}")
-
-    @ui.button(label="V2 Spoiler", style=discord.ButtonStyle.secondary, row=4)
-    async def spoiler_button(self, interaction: discord.Interaction, button: ui.Button):
-        self.draft.spoiler = not self.draft.spoiler
-        state = "on" if self.draft.spoiler else "off"
-        await self.refresh(interaction, notice=f"V2 spoiler turned {state}")
-
-    @ui.button(label="Reset", style=discord.ButtonStyle.danger, row=4)
-    async def reset_button(self, interaction: discord.Interaction, button: ui.Button):
-        self.draft = EmbedDraft()
-        await self.refresh(interaction, notice="Editor reset")
-
-    @ui.button(label="Close", style=discord.ButtonStyle.danger, row=4)
-    async def close_button(self, interaction: discord.Interaction, button: ui.Button):
-        self.stop()
-        await interaction.response.edit_message(
-            content="Embed editor closed.",
-            embed=None,
-            view=None,
-        )

@@ -5,7 +5,7 @@ import discord
 from core.errors.logging import log_exception
 from core.loggers import log_tasks
 from services.permission_service import is_staff
-from ui.views.embed_editor import EDITOR_HINT, EmbedDraft, EmbedEditorView
+from ui.views.embed_editor import EmbedDraft, EmbedEditorView
 
 
 class Embed(commands.Cog):
@@ -35,6 +35,7 @@ class Embed(commands.Cog):
 
         draft = EmbedDraft()
         target_message = None
+        extra_hint = None
 
         if message_id:
             if not message_id.isdigit():
@@ -70,37 +71,33 @@ class Embed(commands.Cog):
                 )
                 return
 
-            if not target_message.embeds:
+            if target_message.embeds:
+                draft = EmbedDraft.from_embed(target_message.embeds[0])
+            elif target_message.flags.components_v2:
+                extra_hint = (
+                    "-# Loaded a V2 message · preview starts fresh; "
+                    "**Update Message** will replace it"
+                )
+            else:
                 await interaction.response.send_message(
                     "`❌` That message has no embeds.", ephemeral=True
                 )
                 return
 
-            draft = EmbedDraft.from_embed(target_message.embeds[0])
             if target_message.author.id != interaction.client.user.id:
                 target_message = None
+                if extra_hint is None:
+                    extra_hint = (
+                        "-# Loaded embed preview · Send creates a new message"
+                    )
 
         view = EmbedEditorView(
             owner_id=interaction.user.id,
             draft=draft,
             target_message=target_message,
+            extra_hint=extra_hint,
         )
-        content = f"{EDITOR_HINT}\n{draft.status_line()}"
-        if target_message:
-            kind = "V2" if target_message.flags.components_v2 else "embed"
-            content += (
-                f"\n-# Updating {kind} message `{target_message.id}` "
-                f"in {target_message.channel.mention}"
-            )
-        elif message_id:
-            content += "\n-# Loaded embed preview · Send creates a new message"
-
-        await interaction.response.send_message(
-            content=content,
-            embed=draft.to_embed(),
-            view=view,
-            ephemeral=True,
-        )
+        await interaction.response.send_message(view=view, ephemeral=True)
 
 
 async def setup(client: commands.Bot) -> None:
