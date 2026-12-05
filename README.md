@@ -10,10 +10,10 @@ Discord utility + support-ticket bot for Viper MC.
   - `store` → https://vipermc.com/store
   - `crypto` → https://vipermc.com/crypto
 - **Embed editor** (`/embed`) — live Components V2 preview and send/edit helpers
-- **Information / Rules / Sync panels** (`/send-message`) — persistent hub, rules posting, and Discord ↔ Minecraft account sync
+- **Information / Rules / Sync / Tickets panels** (`/send-message`) — persistent hubs posted from one command
 - **Server logs** — management-style embeds to `LOGS_CHANNEL_ID`
 - **Tickets** (ported from MinecadiaTickets):
-  - Components V2 panel with Open buttons (`/send-tickets`) — General / HCF / KitMap / Store
+  - Components V2 panel with Open buttons — General / HCF / KitMap / Store
   - Intake questions modal, close + transcript, add/remove/rename/move/private
   - Blacklist, ticket logs browser, active tickets, oldest, ticket counts
   - Live `tickets.json` editor (`/manage-tickets`)
@@ -56,7 +56,6 @@ Fill Discord category/role/channel IDs in `config.json` and each type in `ticket
 
 | Command | Purpose |
 |---------|---------|
-| `/send-tickets` | Post the Open-button ticket panel (+ banner) |
 | `/close` | Close ticket + upload transcript |
 | `/add` `/remove` | Manage ticket members |
 | `/rename` `/move` | Channel lifecycle |
@@ -70,7 +69,7 @@ Fill Discord category/role/channel IDs in `config.json` and each type in `ticket
 ## Other commands
 
 - `/embed` — staff embed editor
-- `/send-message` — Information, Rules, or Sync panels
+- `/send-message` — Information, Rules, Sync, or Tickets panels
 - `/viper-reload` — reload a cog
 - `/viper-sync` — re-sync slash commands
 

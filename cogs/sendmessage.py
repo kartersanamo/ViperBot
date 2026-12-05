@@ -13,6 +13,7 @@ from services.permission_service import is_staff
 from ui.views.information_panel import InformationPanelView, send_information_panel
 from ui.views.rules_editor import RulesDraft, RulesEditorView
 from ui.views.sync_buttons_view import SyncButtons
+from ui.views.tickets_panel_view import TicketsPanelView, send_tickets_panel
 
 
 def _accent() -> discord.Color:
@@ -108,6 +109,11 @@ class SendConfirmView(ui.LayoutView):
                 "**Account Verification** panel with Sync / Unsync buttons.\n"
                 "Players link their Discord to their Minecraft IGN via `/sync` in-game."
             )
+        elif option == "Tickets":
+            summary = (
+                "**Viper Support** panel with Open buttons for General / HCF / KitMap / Store.\n"
+                "Includes the tickets banner in the same message."
+            )
         else:
             summary = f"Unknown option `{option}`."
 
@@ -147,6 +153,8 @@ class SendConfirmView(ui.LayoutView):
                 message = await send_information_panel(self.destination)
             elif self.option == "Sync":
                 message = await send_sync_panel(self.destination)
+            elif self.option == "Tickets":
+                message = await send_tickets_panel(self.destination)
             else:
                 await interaction.followup.send(
                     f"`❌` Unknown option `{self.option}`.",
@@ -228,7 +236,7 @@ class SendMessage(commands.Cog):
     async def send_message(
         self,
         interaction: discord.Interaction,
-        option: Literal["Information", "Rules", "Sync"],
+        option: Literal["Information", "Rules", "Sync", "Tickets"],
         channel: discord.TextChannel | None = None,
     ):
         if interaction.guild is None:
@@ -287,6 +295,7 @@ async def setup(client: commands.Bot) -> None:
     ConfigManager._extra_files.pop("rules", None)
     client.add_view(InformationPanelView())
     client.add_view(SyncButtons())
+    client.add_view(TicketsPanelView())
     from ui.views.confirm_buttons_view import ConfirmButtons
 
     client.add_view(ConfirmButtons())

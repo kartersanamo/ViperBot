@@ -45,14 +45,6 @@ class Client(TicketsBot):
             log_tasks.info(f"Loaded extension {ext}")
             await self.load_extension(ext)
 
-    @task("Add Ticket Views")
-    async def add_ticket_views(self):
-        from ui.views.tickets_panel_view import TicketsPanelView
-
-        view = TicketsPanelView()
-        self.add_view(view)
-        log_tasks.info("Registered persistent ticket view: TicketsPanelView")
-
     @task("Update Presence")
     async def update_presence(self):
         presence = ConfigManager.get("PRESENCE")
@@ -77,7 +69,6 @@ class Client(TicketsBot):
         await wire_bot_async_setup(self, bot_name="Viper", log_tasks=log_tasks)
         self.app = BotApp.from_bot(self)
         await self.setup_cogs()
-        await self.add_ticket_views()
 
     async def on_connect(self):
         log_tasks.info("Discord gateway connected")
