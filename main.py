@@ -63,13 +63,6 @@ class Client(TicketsBot):
             ),
         )
 
-    @task("Start Dashboard HTTP")
-    async def setup_dashboard_http(self):
-        from assets.dashboard_http import DashboardHttp
-
-        await DashboardHttp.start(client=self)
-        log_tasks.info("Started optional tickets dashboard HTTP server")
-
     @task("Update Presence")
     async def update_presence(self):
         presence = ConfigManager.get("PRESENCE")
@@ -95,7 +88,6 @@ class Client(TicketsBot):
         self.app = BotApp.from_bot(self)
         await self.setup_cogs()
         await self.add_ticket_views()
-        await self.setup_dashboard_http()
 
     async def on_connect(self):
         log_tasks.info("Discord gateway connected")

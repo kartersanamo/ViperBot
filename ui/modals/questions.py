@@ -1,4 +1,3 @@
-import asyncio
 import random
 
 import discord
@@ -8,7 +7,6 @@ from core.database import DatabasePool
 from core.decorators import TaskDecorator
 from core.errors.exceptions import UI_CALLBACK_ERRORS
 from core.loggers import log_tasks
-from services.dashboard_notify import notify_dashboard_new_ticket
 from services.embed_service import EmbedService
 from services.evidence_link_service import resend_evidence_links
 from services.ticket_access_service import TicketAccessService
@@ -160,17 +158,6 @@ class Questions(discord.ui.Modal):
                 channel,
                 channel.id,
             )
-
-            rows = DatabasePool.execute("SELECT number FROM tickets WHERE channel_id = %s LIMIT 1", (channel.id,))
-            if rows:
-                asyncio.create_task(
-                    notify_dashboard_new_ticket(
-                        channel=channel,
-                        number=int(rows[0]["number"]),
-                        ticket_type=self.ticket_type,
-                        owner_id=interaction.user.id,
-                    )
-                )
 
         except UI_CALLBACK_ERRORS as e:
             log_tasks.error(

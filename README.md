@@ -17,7 +17,6 @@ Discord utility + support-ticket bot for Viper MC.
   - Intake questions modal, close + transcript, add/remove/rename/move/private
   - Blacklist, ticket logs browser, active tickets, oldest, ticket counts
   - Live `tickets.json` editor (`/manage-tickets`)
-  - Optional local dashboard HTTP API
 
 ## Setup
 
@@ -37,7 +36,7 @@ Enable these **Privileged Gateway Intents** in the Discord Developer Portal:
 
 ## Config
 
-- `.env` — `DISCORD_TOKEN`, `DISCORD_GUILD_ID`, MySQL `DB_*`, optional paste/dashboard secrets
+- `.env` — `DISCORD_TOKEN`, `DISCORD_GUILD_ID`, MySQL `DB_*`, optional paste host overrides
 - `assets/config.json` — branding, staff/admin role **names**, helper replies, and ticket snowflakes:
   - `ROLE_IDS.STAFF_TEAM_ROLE_ID` (required for ticket channels)
   - `ROLE_IDS.ADMINISTRATOR_PERMS_ROLE_ID` (manage-tickets edits)
