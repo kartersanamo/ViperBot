@@ -1,7 +1,7 @@
 {
   "panel": {
     "title": "Welcome to Viper",
-    "body": "A Java Minecraft network built for competitive and casual play alike.\n\nJoin with **`play.vipermc.com`**, then use the buttons below for everything you need.",
+    "body": "Viper is a Java Minecraft network built for players who want competitive gameplay without giving up a welcoming community. Whether you are here to practice, climb leaderboards, or just play with friends, everything runs through one IP: **`play.vipermc.com`**.\n\nWe recommend using Minecraft Java **1.8+** for the best experience. Hop into a lobby, explore our gamemodes as they launch, and connect with other players on Discord - this server is the hub for announcements, support, and the community around the network.\n\nViper is still growing. Expect polished gamemodes, fair play standards, and a staff team that keeps the experience clean so you can focus on the game. Join with **`play.vipermc.com`** and welcome to the network.",
     "image_url": null,
     "footer": "Viper MC · play.vipermc.com"
   },
