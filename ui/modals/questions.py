@@ -124,11 +124,6 @@ class Questions(discord.ui.Modal):
                 ticket_info=self.ticket_info,
                 answers=answers,
                 previous_ticket_text=previous_ticket_text,
-                include_logo_thumbnail=any(
-                    attachment.filename.lower().startswith("logo")
-                    for attachment in message.attachments
-                )
-                or bool(ConfigManager.get("LOGO")),
             )
             await message.edit(view=view)
 
