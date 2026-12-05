@@ -44,7 +44,8 @@ Enable these **Privileged Gateway Intents** in the Discord Developer Portal:
   - `CHANNEL_IDS.*` ticket log / private / management categories
   - `TICKET_CATEGORIES`, `ROLE_HIERARCHY`, `TICKET_ADMIN_ROLE_IDS`
 - `assets/tickets.json` — ticket panels/types (Category / Ticket Logs / Roles / Pings / Questions)
-- `assets/information.json` / `assets/rules.json` — information hub + rules copy
+- `assets/information.json` / `assets/rules.json` — information hub + rules (`allowed` / `disallowed` sections with banner paths)
+- `assets/banners/allowed.jpg` / `assets/banners/disallowed.jpg` — rules section banners
 
 Fill Discord category/role/channel IDs in `config.json` and each type in `tickets.json` (or use `/manage-tickets`) before going live.
 
