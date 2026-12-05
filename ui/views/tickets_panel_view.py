@@ -38,6 +38,20 @@ def tickets_banner_attachment_url() -> str | None:
     return None
 
 
+def _logo_file() -> discord.File | None:
+    path = ConfigManager.get("LOGO")
+    if path and os.path.isfile(path):
+        return discord.File(path, filename=os.path.basename(path))
+    return None
+
+
+def _logo_attachment_url() -> str | None:
+    path = ConfigManager.get("LOGO")
+    if path and os.path.isfile(path):
+        return f"attachment://{os.path.basename(path)}"
+    return None
+
+
 def _category_entries(tickets: dict[str, Any]) -> list[tuple[str, str, str, dict[str, Any]]]:
     """Return (display_title, category_name, type_name, type_info) rows for the panel."""
     entries: list[tuple[str, str, str, dict[str, Any]]] = []
@@ -88,21 +102,29 @@ class TicketHistoryButton(ui.Button):
 class TicketsPanelView(ui.LayoutView):
     """Persistent Components V2 ticket panel with Open buttons (no dropdowns)."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, include_logo_thumbnail: bool = False) -> None:
         super().__init__(timeout=None)
         tickets = ConfigManager.tickets()
         banner_url = tickets_banner_attachment_url()
+        logo_url = _logo_attachment_url() if include_logo_thumbnail else None
 
         if banner_url:
             self.add_item(ui.MediaGallery(discord.MediaGalleryItem(banner_url)))
 
-        children: list = [
-            ui.TextDisplay(
-                "# Viper Support\n"
-                "Choose whichever fits. It only decides who picks it up.\n\n"
-                "-# Be specific, include evidence when you can, and a staff member will help ASAP."
-            )
-        ]
+        heading = (
+            "# Viper Support\n"
+            "Choose whichever fits. It only decides who picks it up.\n\n"
+            "-# Be specific, include evidence when you can, and a staff member will help ASAP."
+        )
+        if logo_url:
+            children: list = [
+                ui.Section(
+                    ui.TextDisplay(heading),
+                    accessory=ui.Thumbnail(logo_url, description="Viper"),
+                )
+            ]
+        else:
+            children = [ui.TextDisplay(heading)]
 
         for display_title, category_name, type_name, type_info in _category_entries(tickets):
             emoji = str(type_info.get("Emoji") or "").strip()
@@ -167,9 +189,16 @@ async def _send_ticket_history(interaction: discord.Interaction) -> None:
 
 
 async def send_tickets_panel(channel: discord.abc.Messageable) -> discord.Message:
+    files: list[discord.File] = []
     banner = tickets_banner_file()
-    view = TicketsPanelView()
-    kwargs: dict[str, Any] = {"view": view}
+    logo = _logo_file()
     if banner is not None:
-        kwargs["file"] = banner
+        files.append(banner)
+    if logo is not None:
+        files.append(logo)
+
+    view = TicketsPanelView(include_logo_thumbnail=logo is not None)
+    kwargs: dict[str, Any] = {"view": view}
+    if files:
+        kwargs["files"] = files
     return await channel.send(**kwargs)
