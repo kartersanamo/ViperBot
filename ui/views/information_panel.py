@@ -15,6 +15,19 @@ CUSTOM_SYNC = "viper:info:sync"
 CUSTOM_ROLES = "viper:info:roles"
 CUSTOM_RULES = "viper:info:rules"
 CUSTOM_ROLES_SELECT = "viper:info:roles:select"
+INFO_BANNER = "assets/banners/information.jpg"
+
+
+def info_banner_file() -> discord.File | None:
+    if os.path.isfile(INFO_BANNER):
+        return discord.File(INFO_BANNER, filename=os.path.basename(INFO_BANNER))
+    return None
+
+
+def info_banner_attachment_url() -> str | None:
+    if os.path.isfile(INFO_BANNER):
+        return f"attachment://{os.path.basename(INFO_BANNER)}"
+    return None
 
 
 def _accent() -> discord.Color:
@@ -345,6 +358,10 @@ class InformationPanelView(ui.LayoutView):
         if link_buttons:
             rows.append(ui.ActionRow(*link_buttons))
 
+        banner_url = info_banner_attachment_url()
+        if banner_url:
+            self.add_item(ui.MediaGallery(discord.MediaGalleryItem(banner_url)))
+
         thumb = _logo_attachment_url() if include_logo_thumbnail else None
         self.add_item(
             _v2_card(
@@ -422,9 +439,11 @@ class InformationPanelView(ui.LayoutView):
 async def send_information_panel(
     channel: discord.abc.Messageable,
 ) -> discord.Message:
+    banner = info_banner_file()
     logo = _logo_file()
     view = InformationPanelView(include_logo_thumbnail=logo is not None)
+    files = [f for f in (banner, logo) if f is not None]
     kwargs: dict[str, Any] = {"view": view}
-    if logo is not None:
-        kwargs["file"] = logo
+    if files:
+        kwargs["files"] = files
     return await channel.send(**kwargs)

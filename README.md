@@ -48,6 +48,7 @@ Enable these **Privileged Gateway Intents** in the Discord Developer Portal:
 - `assets/tickets.json` - ticket panels/types (Category / Ticket Logs / Roles / Pings / Questions)
 - `assets/information.json` / `assets/rules.json` - information hub + rules (`allowed` / `disallowed` sections with banner paths)
 - `assets/banners/allowed.png` / `assets/banners/disallowed.png` - rules section banners
+- `assets/banners/information.jpg` - information hub banner (same message as the Welcome card)
 - `assets/banners/tickets.jpg` - ticket panel banner (same message as the Open-button card)
 - `assets/banners/sync.jpg` - sync panel banner (same message as the Components V2 Account Verification card)
 
