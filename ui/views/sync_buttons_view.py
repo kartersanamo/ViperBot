@@ -9,7 +9,7 @@ from core.config import ConfigManager
 from core.loggers import log_tasks
 from services.sync_api import parse_json_safe, sync_get
 from ui.modals.enter_code_modal import EnterCode
-from ui.sync_support import get_verified_role, refresh_verify_panel, reply_ephemeral
+from ui.sync_support import refresh_verify_panel, reply_ephemeral
 from ui.views.confirm_buttons_view import ConfirmButtons
 
 
@@ -110,15 +110,7 @@ class SyncButtons(discord.ui.View):
                     original_response.status_code,
                     interaction.user.id,
                 )
-                role = get_verified_role(interaction.guild) if interaction.guild else None
-                member = interaction.user if isinstance(interaction.user, discord.Member) else None
-                if role and member and role in member.roles:
-                    await member.remove_roles(role)
-                    await interaction.edit_original_response(
-                        content="Unsynced your account by removing your `@Verified` role."
-                    )
-                else:
-                    await interaction.edit_original_response(content="You are not synced.")
+                await interaction.edit_original_response(content="You are not synced.")
                 return
 
             if not original_response.text or original_response.text.strip() == "":
@@ -156,10 +148,6 @@ class SyncButtons(discord.ui.View):
                 buttons.panel_interaction = interaction
                 await interaction.edit_original_response(embed=embed, view=buttons)
             else:
-                role = get_verified_role(interaction.guild) if interaction.guild else None
-                member = interaction.user if isinstance(interaction.user, discord.Member) else None
-                if role and member and role in member.roles:
-                    await member.remove_roles(role)
                 await interaction.edit_original_response(
                     content="You are not currently synced."
                 )

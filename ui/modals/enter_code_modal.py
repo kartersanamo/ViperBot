@@ -8,10 +8,12 @@ from discord import ui
 from core.loggers import log_tasks
 from services.sync_api import parse_json_safe, sync_get, sync_put
 from ui.sync_support import (
-    get_verified_role,
+    find_role_by_name,
     log_sync_event,
+    rank_from_payload,
     refresh_verify_panel,
     reply_ephemeral,
+    username_from_payload,
 )
 
 
@@ -34,9 +36,7 @@ class EnterCode(ui.Modal, title="Enter your verification code below"):
                 try:
                     existing_data = parse_json_safe(existing.text)
                     if existing_data.get("success"):
-                        username = existing_data.get("response", {}).get(
-                            "username", "unknown"
-                        )
+                        username = username_from_payload(existing_data) or "unknown"
                         await interaction.edit_original_response(
                             content=(
                                 f"You're already synced with **{username}**. "
@@ -111,10 +111,50 @@ class EnterCode(ui.Modal, title="Enter your verification code below"):
                 )
                 return
 
-            verified_role = get_verified_role(guild)
-            if verified_role is None:
+            rank = rank_from_payload(response_data)
+            username = username_from_payload(response_data)
+
+            if not rank or not username:
+                profile_response = await asyncio.to_thread(sync_get, interaction.user.id)
+                if profile_response.status_code == 200 and profile_response.text.strip():
+                    try:
+                        profile_data = parse_json_safe(profile_response.text)
+                        rank = rank or rank_from_payload(profile_data)
+                        username = username or username_from_payload(profile_data)
+                    except (
+                        requests.exceptions.JSONDecodeError,
+                        json.JSONDecodeError,
+                        ValueError,
+                    ) as error:
+                        log_tasks.error(
+                            "JSON decode error for %s (sync fetch): %s",
+                            interaction.user.id,
+                            error,
+                            exc_info=True,
+                        )
+
+            if not rank:
                 await interaction.edit_original_response(
-                    content="Verified role is not configured. Please contact staff."
+                    content=(
+                        "Account synced on the server, but no rank was returned. "
+                        "Please contact staff."
+                    )
+                )
+                return
+
+            rank_role = find_role_by_name(guild, rank)
+            if rank_role is None:
+                log_tasks.error(
+                    "Sync rank role '%s' not found for %s (%s)",
+                    rank,
+                    interaction.user,
+                    interaction.user.id,
+                )
+                await interaction.edit_original_response(
+                    content=(
+                        f"Account synced, but I could not find a Discord role named "
+                        f"**{rank}**. Please contact staff."
+                    )
                 )
                 return
 
@@ -134,80 +174,69 @@ class EnterCode(ui.Modal, title="Enter your verification code below"):
                 )
                 return
 
-            await member.add_roles(verified_role, reason="Viper account sync")
-            await interaction.edit_original_response(
-                content=(
-                    "You have successfully completed the verification process and "
-                    "**synced** your account."
-                )
-            )
+            await member.add_roles(rank_role, reason="Viper account sync")
 
-            profile_response = await asyncio.to_thread(sync_get, interaction.user.id)
-            if profile_response.status_code == 404:
-                log_tasks.warning(
-                    "%s (%s) attempted to fetch synced data, but their account was not found (404).",
+            success_message = (
+                "You have successfully completed the verification process and "
+                f"**synced** your account as **{rank_role.name}**."
+            )
+            await interaction.edit_original_response(content=success_message)
+
+            if username:
+                await log_sync_event(
+                    interaction.client,
+                    "Account Synced",
+                    fields={
+                        "Target": f"{interaction.user.mention} (`{interaction.user.id}`)",
+                        "Details": (
+                            f"Synced account with IGN **{username}** "
+                            f"(rank **{rank_role.name}**)"
+                        ),
+                    },
+                    summary=(
+                        f"Synced account with IGN **{username}** "
+                        f"(rank **{rank_role.name}**)"
+                    ),
+                )
+                try:
+                    await member.edit(
+                        nick=str(username)[:32], reason="Viper account sync"
+                    )
+                except discord.Forbidden:
+                    log_tasks.warning(
+                        "Could not change %s (%s)'s nickname due to missing permissions.",
+                        interaction.user,
+                        interaction.user.id,
+                    )
+                    await interaction.edit_original_response(
+                        content=(
+                            f"{success_message}\n"
+                            "`Note: I could not change your nickname due to missing permissions.`"
+                        )
+                    )
+                log_tasks.info(
+                    "Successfully synced %s (%s) with IGN '%s' and rank '%s'",
                     interaction.user,
                     interaction.user.id,
+                    username,
+                    rank_role.name,
                 )
-                await interaction.edit_original_response(
-                    content=(
-                        "Account synced, but profile lookup failed. Please contact support "
-                        "if your nickname did not update."
-                    )
+            else:
+                await log_sync_event(
+                    interaction.client,
+                    "Account Synced",
+                    fields={
+                        "Target": f"{interaction.user.mention} (`{interaction.user.id}`)",
+                        "Details": f"Synced account with rank **{rank_role.name}**",
+                    },
+                    summary=f"Synced account with rank **{rank_role.name}**",
                 )
-                return
-
-            try:
-                profile_data = parse_json_safe(profile_response.text)
-            except (
-                requests.exceptions.JSONDecodeError,
-                json.JSONDecodeError,
-                ValueError,
-            ) as error:
-                log_tasks.error(
-                    "JSON decode error for %s (sync fetch): %s",
-                    interaction.user.id,
-                    error,
-                    exc_info=True,
-                )
-                return
-
-            username = profile_data.get("response", {}).get("username")
-            if not username:
-                return
-
-            await log_sync_event(
-                interaction.client,
-                "Account Synced",
-                fields={
-                    "Target": f"{interaction.user.mention} (`{interaction.user.id}`)",
-                    "Details": f"Synced account with IGN **{username}**",
-                },
-                summary=f"Synced account with IGN **{username}**",
-            )
-
-            try:
-                await member.edit(nick=str(username)[:32], reason="Viper account sync")
-            except discord.Forbidden:
-                log_tasks.warning(
-                    "Could not change %s (%s)'s nickname due to missing permissions.",
+                log_tasks.info(
+                    "Successfully synced %s (%s) with rank '%s' (no username returned)",
                     interaction.user,
                     interaction.user.id,
+                    rank_role.name,
                 )
-                await interaction.edit_original_response(
-                    content=(
-                        "You have successfully completed the verification process and "
-                        "**synced** your account.\n"
-                        "`Note: I could not change your nickname due to missing permissions.`"
-                    )
-                )
-
-            log_tasks.info(
-                "Successfully synced %s (%s) with the IGN of '%s'",
-                interaction.user,
-                interaction.user.id,
-                username,
-            )
 
         except Exception as error:
             log_tasks.error(

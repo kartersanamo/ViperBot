@@ -76,6 +76,6 @@ Staff posts the panel with `/send-message Sync`. Players:
 
 1. Join `play.vipermc.com` and run `/sync`
 2. Click **Sync Account** and enter the code
-3. Receive the Verified role + IGN nickname (when the bot can change nicknames)
+3. Bot reads `rank` from the API (e.g. `Highroller`), finds the Discord role with that **exact name** (case-insensitive), assigns it, and sets the IGN nickname when possible
 
-Requires `SYNC_AUTH` in `.env` and `ROLE_IDS.VERIFIED_ROLE_ID` in config. Optional `SYNC_API_BASE` overrides the default sync HTTP API host.
+Requires `SYNC_AUTH` in `.env`. Optional `SYNC_API_BASE` overrides the default sync HTTP API host. Discord must have a role matching each possible API rank name.

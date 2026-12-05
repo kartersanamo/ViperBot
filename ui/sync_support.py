@@ -1,17 +1,39 @@
 import discord
 
-from core.config import ConfigManager
 from core.loggers import log_tasks
 
 
-def get_verified_role(guild: discord.Guild) -> discord.Role | None:
-    role_ids = ConfigManager.get("ROLE_IDS") or {}
-    role_id = role_ids.get("VERIFIED_ROLE_ID") or ConfigManager.get("VERIFIED_ROLE_ID")
-    if role_id:
-        role = guild.get_role(int(role_id))
-        if role is not None:
+def find_role_by_name(guild: discord.Guild, name: str) -> discord.Role | None:
+    """Match a guild role by exact name, case-insensitive."""
+    needle = (name or "").strip().casefold()
+    if not needle:
+        return None
+    for role in guild.roles:
+        if role.name.casefold() == needle:
             return role
-    return discord.utils.get(guild.roles, name="Verified")
+    return None
+
+
+def rank_from_payload(payload: dict) -> str | None:
+    """Pull rank from a sync API success payload."""
+    response = payload.get("response")
+    if isinstance(response, dict):
+        rank = response.get("rank")
+        if isinstance(rank, str) and rank.strip():
+            return rank.strip()
+    rank = payload.get("rank")
+    if isinstance(rank, str) and rank.strip():
+        return rank.strip()
+    return None
+
+
+def username_from_payload(payload: dict) -> str | None:
+    response = payload.get("response")
+    if isinstance(response, dict):
+        username = response.get("username")
+        if isinstance(username, str) and username.strip():
+            return username.strip()
+    return None
 
 
 async def refresh_verify_panel(interaction: discord.Interaction) -> None:

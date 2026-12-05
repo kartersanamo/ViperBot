@@ -6,7 +6,13 @@ import requests
 
 from core.loggers import log_tasks
 from services.sync_api import parse_json_safe, sync_delete, sync_get
-from ui.sync_support import get_verified_role, log_sync_event, refresh_verify_panel
+from ui.sync_support import (
+    find_role_by_name,
+    log_sync_event,
+    rank_from_payload,
+    refresh_verify_panel,
+    username_from_payload,
+)
 
 
 class ConfirmButtons(discord.ui.View):
@@ -86,9 +92,12 @@ class ConfirmButtons(discord.ui.View):
                 return
 
             if response_data.get("success"):
-                role = get_verified_role(interaction.guild) if interaction.guild else None
-                if role and role in user.roles:
-                    await user.remove_roles(role)
+                old_username = username_from_payload(oldresponse_data) or "unknown"
+                old_rank = rank_from_payload(oldresponse_data)
+                if interaction.guild is not None and old_rank:
+                    role = find_role_by_name(interaction.guild, old_rank)
+                    if role and role in user.roles:
+                        await user.remove_roles(role, reason="Viper account unsync")
                 try:
                     await user.edit(nick=None)
                 except discord.Forbidden:
@@ -102,23 +111,24 @@ class ConfirmButtons(discord.ui.View):
                     embed=None,
                     view=None,
                 )
-                old_username = oldresponse_data.get("response", {}).get(
-                    "username", "unknown"
-                )
+                details = f"Unsynced from IGN **{old_username}**"
+                if old_rank:
+                    details += f" (rank **{old_rank}**)"
                 await log_sync_event(
                     interaction.client,
                     "Account Unsynced",
                     fields={
                         "Target": f"{user.mention} (`{user.id}`)",
-                        "Details": f"Unsynced from IGN **{old_username}**",
+                        "Details": details,
                     },
-                    summary=f"Unsynced from IGN **{old_username}**",
+                    summary=details,
                 )
                 log_tasks.info(
-                    "Successfully unsynced %s (%s) from the IGN of '%s'",
+                    "Successfully unsynced %s (%s) from the IGN of '%s' (rank '%s')",
                     interaction.user,
                     interaction.user.id,
                     old_username,
+                    old_rank or "unknown",
                 )
             else:
                 log_tasks.error(
