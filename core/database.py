@@ -14,6 +14,11 @@ from core.loggers import log_tasks
 
 log = logging.getLogger("Tasks")
 
+# Isolated from Minecadia's shared `tickets` / `blacklists` / `staff_statistics` tables.
+TABLE_TICKETS = "viper_tickets"
+TABLE_BLACKLISTS = "viper_blacklists"
+TABLE_STAFF_STATISTICS = "viper_staff_statistics"
+
 _DB_EXECUTOR = ThreadPoolExecutor(max_workers=4, thread_name_prefix="tickets-db")
 
 

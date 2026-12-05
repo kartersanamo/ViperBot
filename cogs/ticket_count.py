@@ -27,13 +27,13 @@ class TicketCount(commands.Cog):
     @TaskDecorator.task("Get Active List", False)
     async def get_active_list(self) -> list[dict]:
         rows = DatabasePool.execute(
-            "SELECT type, COUNT(*) as count FROM tickets WHERE is_active = 1 GROUP BY type ORDER BY count DESC"
+            "SELECT type, COUNT(*) as count FROM viper_tickets WHERE is_active = 1 GROUP BY type ORDER BY count DESC"
         )
         return rows
 
     @TaskDecorator.task("Get Total List", False)
     async def get_total_list(self) -> list[dict]:
-        rows = DatabasePool.execute("SELECT type, COUNT(*) as count FROM tickets GROUP BY type ORDER BY count DESC")
+        rows = DatabasePool.execute("SELECT type, COUNT(*) as count FROM viper_tickets GROUP BY type ORDER BY count DESC")
         return rows
 
     @TaskDecorator.task("Get Debug Embeds", False)

@@ -313,12 +313,12 @@ class Close(commands.Cog):
         new_ticket_closed_stat: int = tickets_closed_stat + 1
 
         DatabasePool.execute(
-            "UPDATE tickets SET is_active = 0, closed_by_id = %s, closed_at = %s, "
+            "UPDATE viper_tickets SET is_active = 0, closed_by_id = %s, closed_at = %s, "
             "reason = %s, name = %s, transcript = %s WHERE channel_id = %s",
             (closed_by_id, closed_at_timestamp, reason, name, link, channel_id),
         )
         DatabasePool.execute(
-            "UPDATE staff_statistics SET tickets_closed = %s WHERE user_id = %s",
+            "UPDATE viper_staff_statistics SET tickets_closed = %s WHERE user_id = %s",
             (new_ticket_closed_stat, closed_by_id),
         )
         active_ticket_cache.unregister(channel_id)
@@ -342,7 +342,7 @@ class Close(commands.Cog):
             "",
         )
         row = DatabasePool.execute(
-            "SELECT number, opened_at, privated, type, owner_id FROM tickets WHERE channel_id = %s",
+            "SELECT number, opened_at, privated, type, owner_id FROM viper_tickets WHERE channel_id = %s",
             (channel_id,),
         )
         if row:
@@ -374,7 +374,7 @@ class Close(commands.Cog):
 
     @TaskDecorator.task("Get Ticket Count")
     async def get_ticket_count(self) -> int:
-        row = DatabasePool.execute("SELECT COUNT(*) FROM tickets WHERE is_active = 1")
+        row = DatabasePool.execute("SELECT COUNT(*) FROM viper_tickets WHERE is_active = 1")
         return int(row[0]["COUNT(*)"])
 
     @is_ticket()

@@ -66,7 +66,7 @@ class BlacklistList(commands.Cog):
 
     @TaskDecorator.task("Blacklist List Command", True)
     async def blacklistlist_command(self, interaction: discord.Interaction) -> None:
-        rows: list = DatabasePool.execute("SELECT user_id, staff_id, unblacklist_at, reason FROM blacklists")
+        rows: list = DatabasePool.execute("SELECT user_id, staff_id, unblacklist_at, reason FROM viper_blacklists")
         blacklist_data: list = await self.get_blacklist_data(interaction, rows)
         await self.send_paginator(interaction, blacklist_data)
 

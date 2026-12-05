@@ -56,7 +56,7 @@ class Questions(discord.ui.Modal):
     @TaskDecorator.task("Get Previous Ticket", False)
     async def get_previous_ticket(self, owner_id: int) -> discord.Embed | None:
         rows = DatabasePool.execute(
-            "SELECT name, number, reason, transcript, closed_at, closed_by_id, privated FROM tickets "
+            "SELECT name, number, reason, transcript, closed_at, closed_by_id, privated FROM viper_tickets "
             "WHERE owner_id = %s AND is_active = 0 ORDER BY closed_at DESC LIMIT 1",
             (owner_id,),
         )

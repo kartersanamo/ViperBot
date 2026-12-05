@@ -33,7 +33,7 @@ class Oldest(commands.Cog):
         data: list = []
         guild = require_guild(interaction.guild)
         StaleTicketService.clear_stale_tickets(guild)
-        rows = DatabasePool.execute("SELECT channel_id, opened_at FROM tickets WHERE is_active = 1 ORDER BY opened_at")
+        rows = DatabasePool.execute("SELECT channel_id, opened_at FROM viper_tickets WHERE is_active = 1 ORDER BY opened_at")
         for row in rows:
             channel = guild.get_channel(int(row["channel_id"]))
             if channel:

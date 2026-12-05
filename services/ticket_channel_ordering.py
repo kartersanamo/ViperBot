@@ -14,7 +14,7 @@ class TicketChannelOrdering:
             return {}
         placeholders = ", ".join(["%s"] * len(channel_ids))
         rows = DatabasePool.execute(
-            f"SELECT channel_id, opened_at FROM tickets WHERE is_active = 1 AND channel_id IN ({placeholders})",
+            f"SELECT channel_id, opened_at FROM viper_tickets WHERE is_active = 1 AND channel_id IN ({placeholders})",
             tuple(channel_ids),
         )
         return {int(row["channel_id"]): float(row["opened_at"]) for row in rows}

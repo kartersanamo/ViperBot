@@ -40,7 +40,7 @@ class Private(commands.Cog):
     @TaskDecorator.task("Update Database", False)
     async def update_database(self, channel_id: int, privated_str: str) -> None:
         DatabasePool.execute(
-            "UPDATE tickets SET privated = %s WHERE channel_id = %s",
+            "UPDATE viper_tickets SET privated = %s WHERE channel_id = %s",
             (privated_str, channel_id),
         )
 

@@ -25,9 +25,11 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # fill DISCORD_TOKEN, DISCORD_GUILD_ID, DB_*
-mysql -u ... -p your_db < assets/sql/tickets_schema.sql
+mysql -u ... -p discord_bot < assets/sql/tickets_schema.sql
 ./run.sh
 ```
+
+Ticket data uses **Viper-prefixed tables** in the shared MySQL DB (`viper_tickets`, `viper_blacklists`, `viper_staff_statistics`) so it never touches Minecadia’s `tickets` / `blacklists` / `staff_statistics`.
 
 Enable these **Privileged Gateway Intents** in the Discord Developer Portal:
 

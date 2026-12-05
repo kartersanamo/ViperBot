@@ -30,7 +30,7 @@ class ActiveTicketCache:
     async def refresh(self) -> None:
         try:
             rows = await DatabasePool.aexecute(
-                "SELECT channel_id, owner_id FROM tickets WHERE is_active = %s",
+                "SELECT channel_id, owner_id FROM viper_tickets WHERE is_active = %s",
                 (1,),
             )
         except Exception as error:

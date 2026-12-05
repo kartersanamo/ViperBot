@@ -110,7 +110,7 @@ class Remove(commands.Cog):
     @TaskDecorator.task("Check Protected User", False)
     async def check_protected_user(self, interaction: discord.Interaction, user: discord.Member) -> bool:
         channel = require_text_channel(interaction.channel)
-        rows = DatabasePool.execute("SELECT owner_id FROM tickets WHERE channel_id = %s LIMIT 1", (channel.id,))
+        rows = DatabasePool.execute("SELECT owner_id FROM viper_tickets WHERE channel_id = %s LIMIT 1", (channel.id,))
         if rows and int(rows[0]["owner_id"]) == user.id:
             await interaction.response.send_message(
                 content="`❌` Failed! You cannot remove the ticket owner from their ticket.",

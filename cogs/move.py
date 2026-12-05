@@ -77,22 +77,22 @@ class Move(commands.Cog):
     async def update_database(self, category_name: str, channel_id: int) -> None:
         if category_name == "Admin+ Check":
             DatabasePool.execute(
-                "UPDATE tickets SET privated = 'Admin' WHERE channel_id = %s",
+                "UPDATE viper_tickets SET privated = 'Admin' WHERE channel_id = %s",
                 (channel_id,),
             )
         elif category_name == "Store Issue Tickets":
             DatabasePool.execute(
-                "UPDATE tickets SET type = %s, privated = 'Admin' WHERE channel_id = %s",
+                "UPDATE viper_tickets SET type = %s, privated = 'Admin' WHERE channel_id = %s",
                 (category_name, channel_id),
             )
         elif category_name == "Management Contact":
             DatabasePool.execute(
-                "UPDATE tickets SET type = %s, privated = 'Management' WHERE channel_id = %s",
+                "UPDATE viper_tickets SET type = %s, privated = 'Management' WHERE channel_id = %s",
                 (category_name, channel_id),
             )
         else:
             DatabasePool.execute(
-                "UPDATE tickets SET type = %s, privated = '' WHERE channel_id = %s",
+                "UPDATE viper_tickets SET type = %s, privated = '' WHERE channel_id = %s",
                 (category_name, channel_id),
             )
 

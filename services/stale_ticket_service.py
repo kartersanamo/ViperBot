@@ -24,7 +24,7 @@ class StaleTicketSyncResult:
 class StaleTicketService:
     @classmethod
     def clear_stale_tickets(cls, guild: discord.Guild) -> StaleTicketSyncResult:
-        rows = DatabasePool.execute("SELECT channel_id FROM tickets WHERE is_active = 1")
+        rows = DatabasePool.execute("SELECT channel_id FROM viper_tickets WHERE is_active = 1")
         stale_channel_ids: list[int] = []
 
         for row in rows:
@@ -36,7 +36,7 @@ class StaleTicketService:
             closed_at = int(time.time())
             placeholders = ", ".join(["%s"] * len(stale_channel_ids))
             DatabasePool.execute(
-                f"UPDATE tickets SET is_active = 0, closed_at = %s, reason = %s "
+                f"UPDATE viper_tickets SET is_active = 0, closed_at = %s, reason = %s "
                 f"WHERE channel_id IN ({placeholders}) AND is_active = 1",
                 (closed_at, STALE_TICKET_REASON, *stale_channel_ids),
             )

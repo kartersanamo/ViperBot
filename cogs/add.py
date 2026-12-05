@@ -28,7 +28,7 @@ class Add(commands.Cog):
     @TaskDecorator.task("Check Blacklisted", False)
     async def check_blacklisted(self, interaction: discord.Interaction, user: discord.Member) -> bool:
         channel = require_text_channel(interaction.channel)
-        rows = DatabasePool.execute("SELECT 1 FROM blacklists WHERE user_id = %s LIMIT 1", (user.id,))
+        rows = DatabasePool.execute("SELECT 1 FROM viper_blacklists WHERE user_id = %s LIMIT 1", (user.id,))
         if rows:
             log_commands.warning(
                 "Failed to add %s (%s) to #%s (%s) as they are ticket blacklisted",
@@ -83,7 +83,7 @@ class Add(commands.Cog):
             return False
         channel = require_text_channel(interaction.channel)
         rows = DatabasePool.execute(
-            "SELECT owner_id FROM tickets WHERE channel_id = %s AND is_active = 1 LIMIT 1",
+            "SELECT owner_id FROM viper_tickets WHERE channel_id = %s AND is_active = 1 LIMIT 1",
             (channel.id,),
         )
         if not rows or int(rows[0]["owner_id"]) != interaction.user.id:
@@ -100,7 +100,7 @@ class Add(commands.Cog):
             return False
         channel = require_text_channel(interaction.channel)
         rows = DatabasePool.execute(
-            "SELECT owner_id FROM tickets WHERE channel_id = %s AND is_active = 1 LIMIT 1",
+            "SELECT owner_id FROM viper_tickets WHERE channel_id = %s AND is_active = 1 LIMIT 1",
             (channel.id,),
         )
         if not rows:

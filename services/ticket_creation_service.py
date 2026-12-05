@@ -37,7 +37,7 @@ class TicketCreationService:
 
     @TaskDecorator.task("Get Ticket Count", False)
     async def get_ticket_count(self) -> int:
-        row = DatabasePool.execute("SELECT COUNT(*) FROM tickets WHERE is_active = 1")
+        row = DatabasePool.execute("SELECT COUNT(*) FROM viper_tickets WHERE is_active = 1")
         return int(row[0]["COUNT(*)"])
 
     @TaskDecorator.task("Check Verified", False)
@@ -72,7 +72,7 @@ class TicketCreationService:
     @TaskDecorator.task("Check 5 Tickets", False)
     async def check_5_tickets(self, interaction: discord.Interaction) -> str | None:
         row = DatabasePool.execute(
-            "SELECT COUNT(*) AS open_ticket_count FROM tickets WHERE owner_id = %s AND is_active = 1",
+            "SELECT COUNT(*) AS open_ticket_count FROM viper_tickets WHERE owner_id = %s AND is_active = 1",
             (interaction.user.id,),
         )
         open_ticket_count = row[0]["open_ticket_count"]
@@ -88,7 +88,7 @@ class TicketCreationService:
     @TaskDecorator.task("Check Blacklisted", False)
     async def check_blacklisted(self, interaction: discord.Interaction) -> str | None:
         row = DatabasePool.execute(
-            "SELECT reason FROM blacklists WHERE user_id = %s",
+            "SELECT reason FROM viper_blacklists WHERE user_id = %s",
             (interaction.user.id,),
         )
         if row:
@@ -148,7 +148,7 @@ class TicketCreationService:
             return None
         row = DatabasePool.execute(
             """
-            SELECT opened_at FROM tickets
+            SELECT opened_at FROM viper_tickets
             WHERE owner_id = %s
             ORDER BY opened_at DESC
             LIMIT 1
@@ -175,7 +175,7 @@ class TicketCreationService:
             return None
         row = DatabasePool.execute(
             """
-            SELECT closed_at FROM tickets
+            SELECT closed_at FROM viper_tickets
             WHERE owner_id = %s AND is_active = 0
             ORDER BY closed_at DESC
             LIMIT 1
@@ -216,7 +216,7 @@ class TicketCreationService:
 
     @TaskDecorator.task("Get Ticket Number", False)
     async def get_number(self) -> int:
-        row = DatabasePool.execute("SELECT COUNT(*) FROM tickets")
+        row = DatabasePool.execute("SELECT COUNT(*) FROM viper_tickets")
         return int(row[0]["COUNT(*)"]) + 1
 
     @TaskDecorator.task("Create Ticket", False)
@@ -319,7 +319,7 @@ class TicketCreationService:
             privated = "Management"
 
         DatabasePool.execute(
-            "INSERT INTO tickets (channel_id, owner_id, type, opened_at, number, is_active, "
+            "INSERT INTO viper_tickets (channel_id, owner_id, type, opened_at, number, is_active, "
             "closed_by_id, closed_at, reason, name, transcript, privated) "
             "VALUES (%s, %s, %s, %s, %s, %s, NULL, NULL, NULL, NULL, NULL, %s)",
             (

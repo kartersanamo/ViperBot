@@ -10,6 +10,6 @@ class TicketRepository:
 
     def find_active_by_channel(self, channel_id: int) -> list:
         return self._db.execute(
-            "SELECT * FROM `tickets` WHERE `channel_id` = %s AND `is_active` = 1",
+            "SELECT * FROM `viper_tickets` WHERE `channel_id` = %s AND `is_active` = 1",
             (channel_id,),
         )

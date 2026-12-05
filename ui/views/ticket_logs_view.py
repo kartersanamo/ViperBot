@@ -17,7 +17,7 @@ class TicketLogs(discord.ui.View):
     @TaskDecorator.task("Get Data", False)
     async def get_data(self, user_id: int):
         rows = DatabasePool.execute(
-            "SELECT opened_at, name, type, transcript, reason FROM tickets "
+            "SELECT opened_at, name, type, transcript, reason FROM viper_tickets "
             "WHERE owner_id = %s AND is_active = 0 ORDER BY opened_at",
             (user_id,),
         )

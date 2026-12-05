@@ -74,7 +74,7 @@ class TicketLogService:
         q = (
             "SELECT channel_id, number, name, type, transcript, reason, privated, "
             "closed_by_id, owner_id, opened_at, closed_at "
-            "FROM tickets WHERE is_active = 0"
+            "FROM viper_tickets WHERE is_active = 0"
         )
         params: list[Any] = []
         if mode == "closer":
@@ -94,7 +94,7 @@ class TicketLogService:
         rows = DatabasePool.execute(
             "SELECT channel_id, number, name, type, transcript, reason, privated, "
             "closed_by_id, owner_id, opened_at, closed_at "
-            "FROM tickets WHERE channel_id = %s AND is_active = 0 LIMIT 1",
+            "FROM viper_tickets WHERE channel_id = %s AND is_active = 0 LIMIT 1",
             (int(channel_id),),
         )
         return rows[0] if rows else None
@@ -113,7 +113,7 @@ class TicketLogService:
         q = (
             "SELECT channel_id, number, name, type, transcript, reason, privated, "
             "closed_by_id, owner_id, opened_at, closed_at "
-            "FROM tickets WHERE is_active = 0 AND number = %s"
+            "FROM viper_tickets WHERE is_active = 0 AND number = %s"
         )
         params: list[Any] = [num]
         if mode == "closer":

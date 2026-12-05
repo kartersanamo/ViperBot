@@ -36,7 +36,7 @@ class Blacklist(commands.Cog):
     async def check_blacklists(self) -> None:
         current_time: int = int(time.time())
         rows: list = DatabasePool.execute(
-            "SELECT user_id FROM blacklists WHERE unblacklist_at < %s",
+            "SELECT user_id FROM viper_blacklists WHERE unblacklist_at < %s",
             (current_time,),
         )
         if rows:
@@ -49,7 +49,7 @@ class Blacklist(commands.Cog):
         if not user_ids:
             return
         placeholders = ", ".join(["%s"] * len(user_ids))
-        DatabasePool.execute(f"DELETE FROM blacklists WHERE user_id IN ({placeholders})", tuple(user_ids))
+        DatabasePool.execute(f"DELETE FROM viper_blacklists WHERE user_id IN ({placeholders})", tuple(user_ids))
 
     @TaskDecorator.task("Get Unix", False)
     async def get_unix(self, length: str) -> int:
@@ -59,7 +59,7 @@ class Blacklist(commands.Cog):
 
     @TaskDecorator.task("Check Blacklisted", False)
     async def check_blacklisted(self, interaction: discord.Interaction, user: discord.Member) -> bool:
-        existing_row = DatabasePool.execute("SELECT * FROM blacklists WHERE user_id = %s", (user.id,))
+        existing_row = DatabasePool.execute("SELECT * FROM viper_blacklists WHERE user_id = %s", (user.id,))
         if existing_row:
             await self.remove_blacklists([str(user.id)])
             await self.send_embed(interaction, user, "unblacklisted")
@@ -73,7 +73,7 @@ class Blacklist(commands.Cog):
     ) -> None:
         unix = await self.get_unix(length)
         DatabasePool.execute(
-            "INSERT INTO blacklists (user_id, reason, staff_id, unblacklist_at, created_at) "
+            "INSERT INTO viper_blacklists (user_id, reason, staff_id, unblacklist_at, created_at) "
             "VALUES (%s, %s, %s, %s, %s)",
             (user.id, reason or "N/A", interaction.user.id, unix, int(__import__("time").time())),
         )

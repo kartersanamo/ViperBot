@@ -7,13 +7,13 @@ class StatisticsRepository:
 
     def find_row(self, user_id: int) -> list:
         return self._db.execute(
-            "SELECT * FROM `staff_statistics` WHERE `user_id` = %s",
+            "SELECT * FROM `viper_staff_statistics` WHERE `user_id` = %s",
             (user_id,),
         )
 
     def insert_default_row(self, user_id: int) -> None:
         self._db.execute(
-            "INSERT INTO `staff_statistics` (`user_id`, `tickets_closed`, `messages_sent`, `warnings`, "
+            "INSERT INTO `viper_staff_statistics` (`user_id`, `tickets_closed`, `messages_sent`, `warnings`, "
             "`mutes`, `temp_bans`, `bans`, `screenshares`, `manual_bans`, `blacklists`, `revives`, "
             "`appeals`, `threads_locked`, `strike_team_votes`, `characters_sent`, `punishment_requests`) "
             "VALUES (%s, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)",
