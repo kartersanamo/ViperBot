@@ -48,13 +48,15 @@ async def _sync_tree(
     bot: "commands.Bot",
     warn,
     *,
-    guild: discord.Object,
+    guild: discord.Object | None,
 ) -> list[discord.app_commands.AppCommand]:
-    label = f"guild {guild.id}"
+    label = f"guild {guild.id}" if guild is not None else "global"
     last_exc: discord.HTTPException | None = None
 
     for attempt in range(1, MAX_SYNC_ATTEMPTS + 1):
         try:
+            if guild is None:
+                return await bot.tree.sync()
             return await bot.tree.sync(guild=guild)
         except discord.HTTPException as exc:
             last_exc = exc
@@ -106,6 +108,20 @@ async def sync_guild_commands(
             getattr(exc, "status", exc.code),
         )
         return []
+
+    # Remove leftover global commands so Discord doesn't show duplicates
+    # (guild copy + old global sync from earlier runs).
+    bot.tree.clear_commands(guild=None)
+    try:
+        global_cmds = await _sync_tree(bot, warn, guild=None)
+    except discord.HTTPException as exc:
+        warn(
+            "Global command clear failed after retries (%s) — duplicates may remain.",
+            getattr(exc, "status", exc.code),
+        )
+    else:
+        info("Cleared global slash commands (%s remaining)", len(global_cmds))
+
     info(
         "Guild-synced %s commands to guild %s: %s",
         len(guild_cmds),
