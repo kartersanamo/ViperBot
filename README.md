@@ -49,6 +49,7 @@ Enable these **Privileged Gateway Intents** in the Discord Developer Portal:
 - `assets/information.json` / `assets/rules.json` — information hub + rules (`allowed` / `disallowed` sections with banner paths)
 - `assets/banners/allowed.png` / `assets/banners/disallowed.png` — rules section banners
 - `assets/banners/tickets.jpg` — ticket panel banner (same message as the Open-button card)
+- `assets/banners/sync.jpg` — sync panel banner (same message as the Components V2 Account Verification card)
 
 Fill Discord category/role/channel IDs in `config.json` and each type in `tickets.json` (or use `/manage-tickets`) before going live.
 

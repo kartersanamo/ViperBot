@@ -1,9 +1,14 @@
+from __future__ import annotations
+
 import asyncio
 import datetime
 import json
+import os
+from typing import Any
 
 import discord
 import requests
+from discord import ui
 
 from core.config import ConfigManager
 from core.loggers import log_tasks
@@ -12,27 +17,47 @@ from ui.modals.enter_code_modal import EnterCode
 from ui.sync_support import refresh_verify_panel, reply_ephemeral
 from ui.views.confirm_buttons_view import ConfirmButtons
 
+SYNC_BANNER = "assets/banners/sync.jpg"
+# Matches the blue glow on assets/banners/sync.jpg
+SYNC_ACCENT = 0x4595C7
+SYNC_LINK_ID = "viper:sync:link"
+SYNC_UNLINK_ID = "viper:sync:unlink"
 
-class SyncButtons(discord.ui.View):
+
+def _accent() -> discord.Color:
+    return discord.Color(SYNC_ACCENT)
+
+
+def sync_banner_file() -> discord.File | None:
+    if os.path.isfile(SYNC_BANNER):
+        return discord.File(SYNC_BANNER, filename=os.path.basename(SYNC_BANNER))
+    return None
+
+
+def sync_banner_attachment_url() -> str | None:
+    if os.path.isfile(SYNC_BANNER):
+        return f"attachment://{os.path.basename(SYNC_BANNER)}"
+    return None
+
+
+async def _is_user_eligible(interaction: discord.Interaction) -> bool:
+    joined_at = getattr(interaction.user, "joined_at", None)
+    if joined_at is None:
+        return False
+    return joined_at.timestamp() + 900 <= datetime.datetime.now().timestamp()
+
+
+class SyncAccountButton(ui.Button):
     def __init__(self) -> None:
-        super().__init__(timeout=None)
+        super().__init__(
+            label="Sync Account",
+            style=discord.ButtonStyle.success,
+            custom_id=SYNC_LINK_ID,
+        )
 
-    async def is_user_eligible(self, interaction: discord.Interaction) -> bool:
-        joined_at = getattr(interaction.user, "joined_at", None)
-        if joined_at is None:
-            return False
-        return joined_at.timestamp() + 900 <= datetime.datetime.now().timestamp()
-
-    @discord.ui.button(
-        label="Sync Account",
-        style=discord.ButtonStyle.green,
-        custom_id="viper:sync:link",
-    )
-    async def sync_button(
-        self, interaction: discord.Interaction, button: discord.ui.Button
-    ):
+    async def callback(self, interaction: discord.Interaction) -> None:
         try:
-            if not await self.is_user_eligible(interaction):
+            if not await _is_user_eligible(interaction):
                 log_tasks.warning(
                     "%s (%s) has not been in the server for 15 minutes to sync yet",
                     interaction.user,
@@ -52,9 +77,8 @@ class SyncButtons(discord.ui.View):
                 "%s (%s) clicked the '%s' button",
                 interaction.user,
                 interaction.user.id,
-                button.label,
+                self.label,
             )
-
         except discord.NotFound:
             log_tasks.warning(
                 "Sync button interaction expired for %s (%s)",
@@ -66,7 +90,7 @@ class SyncButtons(discord.ui.View):
                 "%s (%s) failed to click the '%s' button: %s",
                 interaction.user,
                 interaction.user.id,
-                button.label,
+                self.label,
                 error,
                 exc_info=True,
             )
@@ -75,16 +99,18 @@ class SyncButtons(discord.ui.View):
                 content="An unexpected error occurred. Please try again later.",
             )
 
-    @discord.ui.button(
-        label="Unsync Account",
-        style=discord.ButtonStyle.red,
-        custom_id="viper:sync:unlink",
-    )
-    async def unsync_button(
-        self, interaction: discord.Interaction, button: discord.ui.Button
-    ):
+
+class UnsyncAccountButton(ui.Button):
+    def __init__(self) -> None:
+        super().__init__(
+            label="Unsync Account",
+            style=discord.ButtonStyle.danger,
+            custom_id=SYNC_UNLINK_ID,
+        )
+
+    async def callback(self, interaction: discord.Interaction) -> None:
         try:
-            if not await self.is_user_eligible(interaction):
+            if not await _is_user_eligible(interaction):
                 log_tasks.warning(
                     "%s (%s) has not been in the server for 15 minutes to unsync yet",
                     interaction.user,
@@ -122,7 +148,11 @@ class SyncButtons(discord.ui.View):
 
             try:
                 response = parse_json_safe(original_response.text)
-            except (requests.exceptions.JSONDecodeError, json.JSONDecodeError, ValueError) as json_err:
+            except (
+                requests.exceptions.JSONDecodeError,
+                json.JSONDecodeError,
+                ValueError,
+            ) as json_err:
                 log_tasks.error(
                     "JSON decode error for %s: %s",
                     interaction.user.id,
@@ -137,7 +167,7 @@ class SyncButtons(discord.ui.View):
             if response.get("success"):
                 embed = discord.Embed(
                     description="Are you sure you'd like to **unsync** your account?",
-                    color=discord.Color.from_str(ConfigManager.get("EMBED_COLOR")),
+                    color=_accent(),
                 )
                 logo_url = interaction.client.app.embeds.get_logo_url(
                     ConfigManager.get("LOGO")
@@ -156,7 +186,7 @@ class SyncButtons(discord.ui.View):
                 "%s (%s) clicked the '%s' button",
                 interaction.user,
                 interaction.user.id,
-                button.label,
+                self.label,
             )
 
         except requests.exceptions.Timeout:
@@ -209,9 +239,58 @@ class SyncButtons(discord.ui.View):
                 "%s (%s) failed to click the '%s' button: %s",
                 interaction.user,
                 interaction.user.id,
-                button.label,
+                self.label,
                 error,
                 exc_info=True,
             )
         finally:
             await refresh_verify_panel(interaction)
+
+
+class SyncPanelView(ui.LayoutView):
+    """Persistent Components V2 sync panel with banner + Sync/Unsync buttons."""
+
+    def __init__(self) -> None:
+        super().__init__(timeout=None)
+        banner_url = sync_banner_attachment_url()
+        if banner_url:
+            self.add_item(ui.MediaGallery(discord.MediaGalleryItem(banner_url)))
+
+        children: list = [
+            ui.TextDisplay(
+                "# Account Verification\n"
+                "In order to receive support from our staff team, you will need to verify yourself first. "
+                "This is a quick process — do not be worried."
+            ),
+            ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
+            ui.TextDisplay(
+                "**Steps**\n"
+                "> **1)** Connect to **`play.vipermc.com`**\n"
+                "> **2)** Type **`/sync`** in one of our lobbies\n"
+                "> **3)** Copy the code, return to Discord, and click the green **Sync Account** button\n"
+                "> **4)** Enter your sync code in the pop-up, press submit, and you're done!"
+            ),
+            ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
+            ui.TextDisplay(
+                "**Can't join play.vipermc.com?**\n"
+                "Connect to **`sync.vipermc.com`** instead — you'll get a code on the server screen, "
+                "then come back here and click **Sync Account** below."
+            ),
+            ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
+            ui.TextDisplay(
+                "-# Wish to unlink your account? Press the red **Unsync Account** button."
+            ),
+            ui.ActionRow(SyncAccountButton(), UnsyncAccountButton()),
+            ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
+            ui.TextDisplay(f"-# {ConfigManager.get('FOOTER', 'Viper Bot')}"),
+        ]
+        self.add_item(ui.Container(*children, accent_colour=_accent()))
+
+
+async def send_sync_panel(channel: discord.abc.Messageable) -> discord.Message:
+    banner = sync_banner_file()
+    view = SyncPanelView()
+    kwargs: dict[str, Any] = {"view": view}
+    if banner is not None:
+        kwargs["file"] = banner
+    return await channel.send(**kwargs)

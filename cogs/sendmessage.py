@@ -12,7 +12,7 @@ from core.loggers import log_tasks
 from services.permission_service import is_staff
 from ui.views.information_panel import InformationPanelView, send_information_panel
 from ui.views.rules_editor import RulesDraft, RulesEditorView
-from ui.views.sync_buttons_view import SyncButtons
+from ui.views.sync_panel_view import SyncPanelView, send_sync_panel
 from ui.views.tickets_panel_view import TicketsPanelView, send_tickets_panel
 
 
@@ -21,40 +21,6 @@ def _accent() -> discord.Color:
         return discord.Color.from_str(ConfigManager.get("EMBED_COLOR", "0x2ECC71"))
     except (TypeError, ValueError):
         return discord.Color.green()
-
-
-def build_sync_embed() -> discord.Embed:
-    embed = discord.Embed(
-        title="Account Verification",
-        color=_accent(),
-        description=(
-            "In order to receive support from our staff team, you will need to verify yourself first. "
-            "This is a quick process - do not be worried.\n"
-            "\n"
-            "**Steps**\n"
-            "> **1)** Connect to **`play.vipermc.com`**\n"
-            "> **2)** Type **`/sync`** in one of our lobbies\n"
-            "> **3)** Copy the code, return to Discord, and click the green **Sync Account** button\n"
-            "> **4)** Enter your sync code in the pop-up, press submit, and you're done!\n"
-            "\n"
-            "*Wish to unlink your account? Press the red **Unsync Account** button.*"
-        ),
-    )
-    embed.add_field(
-        name="Can't join play.vipermc.com?",
-        value=(
-            "Connect to **`sync.vipermc.com`** instead, and you will get a code on the server screen, "
-            "then come back here and click **Sync Account** below and enter the code."
-        ),
-        inline=False,
-    )
-    return embed
-
-
-async def send_sync_panel(
-    channel: discord.TextChannel | discord.Thread,
-) -> discord.Message:
-    return await channel.send(embed=build_sync_embed(), view=SyncButtons())
 
 
 def _information_summary() -> str:
@@ -107,6 +73,7 @@ class SendConfirmView(ui.LayoutView):
         elif option == "Sync":
             summary = (
                 "**Account Verification** panel with Sync / Unsync buttons.\n"
+                "Includes the sync banner in the same message.\n"
                 "Players link their Discord to their Minecraft IGN via `/sync` in-game."
             )
         elif option == "Tickets":
@@ -294,7 +261,7 @@ async def setup(client: commands.Bot) -> None:
     ConfigManager._extra_files.pop("information", None)
     ConfigManager._extra_files.pop("rules", None)
     client.add_view(InformationPanelView())
-    client.add_view(SyncButtons())
+    client.add_view(SyncPanelView())
     client.add_view(TicketsPanelView())
     from ui.views.confirm_buttons_view import ConfirmButtons
 

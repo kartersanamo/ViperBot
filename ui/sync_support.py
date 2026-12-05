@@ -37,8 +37,8 @@ def username_from_payload(payload: dict) -> str | None:
 
 
 async def refresh_verify_panel(interaction: discord.Interaction) -> None:
-    """Restore sync buttons on the public verify embed (clear any leaked text)."""
-    from ui.views.sync_buttons_view import SyncButtons
+    """Restore the public Components V2 sync panel (clear any leaked text)."""
+    from ui.views.sync_panel_view import SyncPanelView
 
     message = interaction.message
     if message is None or interaction.client.user is None:
@@ -48,10 +48,7 @@ async def refresh_verify_panel(interaction: discord.Interaction) -> None:
     if message.flags.ephemeral:
         return
     try:
-        edit_kwargs: dict = {"view": SyncButtons(), "content": None}
-        if message.embeds:
-            edit_kwargs["embed"] = message.embeds[0]
-        await message.edit(**edit_kwargs)
+        await message.edit(view=SyncPanelView(), content=None)
     except discord.HTTPException as exc:
         log_tasks.debug(
             "Could not refresh verify panel on message %s: %s",
