@@ -33,3 +33,15 @@ def task(action_name: str, log: bool = None):
         return wrapper
 
     return decorator
+
+
+class TaskDecorator:
+    """Compatibility API for ported MinecadiaTickets modules."""
+
+    @staticmethod
+    def silent_task(action_name: str):
+        return task(action_name, False)
+
+    @staticmethod
+    def task(action_name: str, log: bool | None = None):
+        return task(action_name, log)

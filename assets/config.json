@@ -4,11 +4,27 @@
     "EMBED_COLOR": "0x2ECC71",
     "PRESENCE": "play.vipermc.com",
     "LOGS_CHANNEL_ID": 1576391070080569355,
+    "GUILD_ID": null,
     "COGS_LIST": [
         "helper",
         "embed",
         "sendmessage",
-        "logs"
+        "logs",
+        "send_tickets",
+        "close",
+        "add",
+        "remove",
+        "rename",
+        "move",
+        "private",
+        "blacklist",
+        "blacklist_list",
+        "manage_tickets",
+        "ticket_logs",
+        "activetickets",
+        "oldest",
+        "ticket_count",
+        "clear_stale_tickets"
     ],
     "STAFF_ROLES": [
         "*",
@@ -35,6 +51,43 @@
         "Senior Admin",
         "Admin"
     ],
+    "TICKET_ADMIN_ROLE_IDS": [],
+    "ROLE_HIERARCHY": {
+        "Chat Mod": [],
+        "Trial Mod": [],
+        "Mod": [],
+        "Mod+": [],
+        "Senior Mod": [],
+        "Admin": [],
+        "Senior Admin": [],
+        "Head Admin": [],
+        "Platform Admin": [],
+        "Developer": [],
+        "Manager": [],
+        "Owner": []
+    },
+    "CHANNEL_IDS": {
+        "ADMIN_TICKET_LOGS_ID": null,
+        "MANAGEMENT_TICKET_LOGS_ID": null,
+        "VERIFY_CHANNEL_ID": null,
+        "TICKET_LOGS_ID": null,
+        "TICKET_CHANNEL_ID": null,
+        "ADMIN+_CHECK_ID": null,
+        "MANAGEMENT_CONTACT_ID": null,
+        "TICKET_COUNT_VOICE_CHANNEL_ID": null
+    },
+    "ROLE_IDS": {
+        "STAFF_TEAM_ROLE_ID": null,
+        "ADMINISTRATOR_PERMS_ROLE_ID": null,
+        "VERIFIED_ROLE_ID": null
+    },
+    "BLACKLISTED_MOVE_CATEGORIES": [],
+    "DISREGARD_REMOVE_COMMAND_ROLE_IDS": [],
+    "TICKET_CATEGORIES": [],
+    "ACTIVE_TICKETS_CACHE": {
+        "ENTRIES": 1000,
+        "MINUTES_TO_EXPIRE": 10
+    },
     "HELPER_CHANNELS": [
         1576391067958378662,
         1576391067958378663,

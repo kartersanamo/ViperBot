@@ -73,3 +73,13 @@ def user_message_for(error: BaseException) -> str:
         return "The request timed out. Please try again later."
 
     return DEFAULT_UNEXPECTED
+
+
+class ErrorMessages:
+    """Compatibility wrapper for ported ticket dashboard HTTP helpers."""
+
+    DEFAULT_UNEXPECTED = DEFAULT_UNEXPECTED
+
+    @classmethod
+    def user_message_for(cls, error: BaseException) -> str:
+        return user_message_for(error)

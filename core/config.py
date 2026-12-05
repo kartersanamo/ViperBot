@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 from typing import Any, Optional
@@ -13,6 +14,7 @@ class ConfigManager:
 
     _instance: Optional["ConfigManager"] = None
     _extra_files: dict[str, dict] = {}
+    _tickets: Optional[dict] = None
 
     @classmethod
     def get_instance(cls) -> "ConfigManager":
@@ -48,13 +50,72 @@ class ConfigManager:
                 cls._extra_files[name] = json.load(handle)
         return cls._extra_files[name]
 
+    @classmethod
+    def get_db_config(cls) -> dict:
+        if os.getenv("DB_HOST"):
+            return cls._db_config_from_env()
+        return cls.get_instance().settings.get("DATABASE_CONFIG") or {}
+
+    @classmethod
+    def tickets(cls) -> dict:
+        if cls._tickets is None:
+            cls._tickets = cls._read_tickets_file()
+        return cls._tickets
+
+    @classmethod
+    def _read_tickets_file(cls) -> dict:
+        path = os.path.join(_project_root, "assets/tickets.json")
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
+        data.pop("TOGGLE_STATUS", None)
+        return data
+
+    @classmethod
+    async def reload_tickets(cls) -> dict:
+        """Reload ticket types from disk (used by manage-tickets UI after edits)."""
+        cls._tickets = await asyncio.to_thread(cls._read_tickets_file)
+        return cls._tickets
+
     def __init__(self):
         with open(
             os.path.join(_project_root, "assets/config.json"), "r", encoding="utf-8"
         ) as file:
             data = json.load(file)
         data["TOKEN"] = os.getenv("DISCORD_TOKEN", data.get("TOKEN", ""))
+        if os.getenv("TICKET_BLACKLIST_WEBHOOK"):
+            data["TICKET_BLACKLIST_WEBHOOK"] = os.getenv("TICKET_BLACKLIST_WEBHOOK")
+        if os.getenv("DB_HOST"):
+            data["DATABASE_CONFIG"] = self._db_config_from_env()
+        self._coerce_null_ids(data)
         self.settings = data
+
+    @staticmethod
+    def _coerce_null_ids(data: dict) -> None:
+        """Discord snowflake lookups reject None — treat missing IDs as 0."""
+        for key in ("ROLE_IDS", "CHANNEL_IDS"):
+            mapping = data.get(key)
+            if isinstance(mapping, dict):
+                for nested_key, value in list(mapping.items()):
+                    if value is None:
+                        mapping[nested_key] = 0
+        categories = data.get("TICKET_CATEGORIES")
+        if isinstance(categories, list):
+            data["TICKET_CATEGORIES"] = [int(value) for value in categories if value]
+        if data.get("GUILD_ID") is None:
+            guild_from_env = os.getenv("DISCORD_GUILD_ID")
+            data["GUILD_ID"] = int(guild_from_env) if guild_from_env else 0
+
+    @staticmethod
+    def _db_config_from_env() -> dict:
+        return {
+            "host": os.getenv("DB_HOST", "127.0.0.1"),
+            "port": int(os.getenv("DB_PORT", "3306")),
+            "user": os.getenv("DB_USER", ""),
+            "password": os.getenv("DB_PASSWORD", ""),
+            "database": os.getenv("DB_NAME", "") or os.getenv("DB_DATABASE", ""),
+            "autocommit": os.getenv("DB_AUTOCOMMIT", "true").lower()
+            in ("1", "true", "yes"),
+        }
 
 
 __all__ = ["ConfigManager"]

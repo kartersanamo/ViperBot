@@ -51,3 +51,13 @@ def log_exception(
         parts.append(f"({ctx_str})")
 
     logger.log(level, " ".join(parts), exc_info=exc if level >= logging.ERROR else None)
+
+
+class ExceptionLogging:
+    """Compatibility wrapper used by ported ticket modules."""
+
+    interaction_context = staticmethod(_interaction_context)
+
+    @classmethod
+    def log_exception(cls, logger, exc, **kwargs) -> None:
+        log_exception(logger, exc, **kwargs)

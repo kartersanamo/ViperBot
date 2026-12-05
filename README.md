@@ -1,30 +1,23 @@
 # Viper Discord Bot
 
-Small Discord utility bot for Viper MC, patterned after Minecadia Utilities.
+Discord utility + support-ticket bot for Viper MC.
 
 ## What it does
 
 - **Chat helper** — auto-replies in configured channels when players mention keywords:
   - `ip` → `play.vipermc.com`
   - `website` → https://vipermc.com
-  - `store` → https://vipermc.com/store (with pre-release note)
-  - `crypto` → https://vipermc.com/crypto (with pre-release note)
-- Replies use Discord **Components V2** (`LayoutView` + accent container, logo thumbnail, link button)
-- Staff roles are ignored (same pattern as Minecadia Utilities)
-- 180s per-member cooldown on helper replies
-- **Embed editor** (`/embed`) — live **Components V2** preview (updates as you edit) with:
-  - Title, description, author, footer, color presets, image/thumbnail, fields, timestamp
-  - **Link buttons**, **gallery images**, and **V2 spoiler**
-  - **Send Embed** (classic embed + link buttons) or **Send V2** (posts the preview card)
-  - Send to another channel, or update a loaded bot message
-- **Information hub** (`/send-message Information`) — staff posts a persistent Components V2 welcome panel with:
-  - **How to Play** (Java join guide)
-  - **Roles** (toggle notification roles from config)
-  - **Rules** (reads `assets/rules.json`)
-  - Link buttons (Website, Store, Crypto, …)
-  - Preview + confirm before posting; optional target channel
-- **Rules panel** (`/send-message Rules`) — loads `assets/rules.json`, live V2 preview, edit header/rules before posting
-- **Server logs** — posts compact Management-style embeds to `LOGS_CHANNEL_ID` (`Category · Action`, inline Target/Channel fields, Event ID footer) for guild events, slash commands, gateway status, and WARNING+ internal bot logs
+  - `store` → https://vipermc.com/store
+  - `crypto` → https://vipermc.com/crypto
+- **Embed editor** (`/embed`) — live Components V2 preview and send/edit helpers
+- **Information / Rules panels** (`/send-message`) — persistent hub + rules posting
+- **Server logs** — management-style embeds to `LOGS_CHANNEL_ID`
+- **Tickets** (ported from MinecadiaTickets):
+  - Panel selects to open typed tickets (`/send-tickets`)
+  - Intake questions modal, close + transcript, add/remove/rename/move/private
+  - Blacklist, ticket logs browser, active tickets, oldest, ticket counts
+  - Live `tickets.json` editor (`/manage-tickets`)
+  - Optional local dashboard HTTP API
 
 ## Setup
 
@@ -32,30 +25,48 @@ Small Discord utility bot for Viper MC, patterned after Minecadia Utilities.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # add DISCORD_TOKEN and DISCORD_GUILD_ID
+cp .env.example .env   # fill DISCORD_TOKEN, DISCORD_GUILD_ID, DB_*
+mysql -u ... -p your_db < assets/sql/tickets_schema.sql
 ./run.sh
 ```
 
 Enable these **Privileged Gateway Intents** in the Discord Developer Portal:
-- **Message Content Intent** (chat helper + message logs)
-- **Server Members Intent** (join/leave/role/nickname logs)
 
-Optional: drop a logo at `assets/Logo.png` for embed thumbnails/footers.
+- **Message Content Intent**
+- **Server Members Intent**
 
 ## Config
 
-- `.env` — `DISCORD_TOKEN` and `DISCORD_GUILD_ID` (slash commands sync to this guild only; previously registered global commands must be removed separately)
-- `assets/config.json` — helper keywords/replies, channels, staff roles, presence, embed color, `LOGS_CHANNEL_ID`
-- `assets/information.json` — Information panel copy, links, how-to guide, and role options (`role_id` required for each selectable role)
-- `assets/rules.json` — Discord rules title/body/sections/footer used by `/send-message Rules` and the Information hub Rules button
+- `.env` — `DISCORD_TOKEN`, `DISCORD_GUILD_ID`, MySQL `DB_*`, optional paste/dashboard secrets
+- `assets/config.json` — branding, staff/admin role **names**, helper replies, and ticket snowflakes:
+  - `ROLE_IDS.STAFF_TEAM_ROLE_ID` (required for ticket channels)
+  - `ROLE_IDS.ADMINISTRATOR_PERMS_ROLE_ID` (manage-tickets edits)
+  - `ROLE_IDS.VERIFIED_ROLE_ID` (optional; `null`/0 disables the verify gate)
+  - `CHANNEL_IDS.*` ticket log / private / management categories
+  - `TICKET_CATEGORIES`, `ROLE_HIERARCHY`, `TICKET_ADMIN_ROLE_IDS`
+- `assets/tickets.json` — ticket panels/types (Category / Ticket Logs / Roles / Pings / Questions)
+- `assets/information.json` / `assets/rules.json` — information hub + rules copy
 
-Leave `HELPER_CHANNELS` empty to reply in all guild channels; otherwise list channel IDs.
+Fill Discord category/role/channel IDs in `config.json` and each type in `tickets.json` (or use `/manage-tickets`) before going live.
 
-Set `LOGS_CHANNEL_ID` to your staff logs channel ID (leave `null` to disable Discord event logging).
+## Ticket commands
 
-## Commands
+| Command | Purpose |
+|---------|---------|
+| `/send-tickets` | Post the open-ticket panel |
+| `/close` | Close ticket + upload transcript |
+| `/add` `/remove` | Manage ticket members |
+| `/rename` `/move` | Channel lifecycle |
+| `/private` `/management` | Elevate privacy / category |
+| `/blacklist` `/blacklist-list` | Ticket blacklist |
+| `/ticket-logs` `/active-tickets` | Browse tickets |
+| `/oldest` `/ticket-count` | Ops helpers |
+| `/manage-tickets` | Edit `tickets.json` |
+| `/clearstaletickets` | Soft-close missing channels |
 
-- `/embed` — open the staff embed editor (optional `message_id` to load/edit)
-- `/send-message` — staff-only; `Information` or `Rules` (`option`, optional `channel`)
+## Other commands
+
+- `/embed` — staff embed editor
+- `/send-message` — Information or Rules panels
 - `/viper-reload` — reload a cog
 - `/viper-sync` — re-sync slash commands

@@ -9,6 +9,7 @@ import discord
 from dotenv import load_dotenv
 
 from core.app import BotApp
+from core.bot_client import TicketsBot
 from core.config import ConfigManager
 from core.decorators import task
 from core.loggers import log_commands, log_tasks
@@ -25,7 +26,7 @@ COG_FILES = [
 ]
 
 
-class Client(commands.Bot):
+class Client(TicketsBot):
     def __init__(self):
         intents = discord.Intents.default()
         intents.message_content = True
@@ -36,9 +37,38 @@ class Client(commands.Bot):
 
     @task("Setup Cogs")
     async def setup_cogs(self):
-        for ext in COG_FILES:
-            log_tasks.info(f"Loaded cog {ext}.py")
-            await self.load_extension("cogs." + ext.lower())
+        extensions = [
+            "services.active_ticket_cache",
+            *(f"cogs.{ext.lower()}" for ext in COG_FILES),
+        ]
+        for ext in extensions:
+            log_tasks.info(f"Loaded extension {ext}")
+            await self.load_extension(ext)
+
+    @task("Add Ticket Views")
+    async def add_ticket_views(self):
+        from ui.views.ticket_logs_view import TicketLogs
+        from ui.views.tickets_view import TicketsView
+        from ui.views.tickets_view2_view import TicketsView2
+
+        views: list[discord.ui.View] = [TicketsView(), TicketsView2(), TicketLogs()]
+        for view in views:
+            if len(view.children) == 0:
+                continue
+            self.add_view(view)
+        log_tasks.info(
+            "Registered persistent ticket views: %s",
+            ", ".join(
+                view.__class__.__name__ for view in views if len(view.children) > 0
+            ),
+        )
+
+    @task("Start Dashboard HTTP")
+    async def setup_dashboard_http(self):
+        from assets.dashboard_http import DashboardHttp
+
+        await DashboardHttp.start(client=self)
+        log_tasks.info("Started optional tickets dashboard HTTP server")
 
     @task("Update Presence")
     async def update_presence(self):
@@ -64,6 +94,8 @@ class Client(commands.Bot):
         await wire_bot_async_setup(self, bot_name="Viper", log_tasks=log_tasks)
         self.app = BotApp.from_bot(self)
         await self.setup_cogs()
+        await self.add_ticket_views()
+        await self.setup_dashboard_http()
 
     async def on_connect(self):
         log_tasks.info("Discord gateway connected")
