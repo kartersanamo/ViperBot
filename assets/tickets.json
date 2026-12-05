@@ -21,7 +21,7 @@
       "General Help": {
          "Status": "Enabled",
          "Ticket Logs": 1578778507272781955,
-         "Emoji": "\u2753",
+         "Emoji": "❓",
          "Description": "Questions, connection help, Discord issues, and anything else",
          "Category": 1578777935261728840,
          "Message": "Please describe your question in as much detail as possible.",
@@ -45,7 +45,7 @@
       "HCF Help": {
          "Status": "Enabled",
          "Ticket Logs": 1578778507272781955,
-         "Emoji": "\u2694\ufe0f",
+         "Emoji": "⚔️",
          "Description": "Claims, fights, kits, glitches, and HCF-specific issues",
          "Category": 1578778800068632766,
          "Message": "Please describe your HCF issue in as much detail as possible.",
@@ -69,7 +69,7 @@
       "KitMap Help": {
          "Status": "Enabled",
          "Ticket Logs": 1578778507272781955,
-         "Emoji": "\ud83d\uddfa\ufe0f",
+         "Emoji": "🗺️",
          "Description": "Kits, map issues, and KitMap-specific help",
          "Category": 1578778930159288381,
          "Message": "Please describe your KitMap issue in as much detail as possible.",
@@ -93,7 +93,7 @@
       "Store Help": {
          "Status": "Enabled",
          "Ticket Logs": 1578778548900986951,
-         "Emoji": "\ud83d\uded2",
+         "Emoji": "🛒",
          "Description": "Purchases, ranks, crypto, and store delivery",
          "Category": 1578778975914823801,
          "Message": "Have your purchase email and transaction ID ready.",
