@@ -1,9 +1,17 @@
 import discord
 
+from core.config import ConfigManager
 from core.errors.exceptions import DISCORD_API_ERRORS
 from services.embed_service import EmbedService
 
 LOGO = "assets/Logo.png"
+
+
+def _embed_color() -> discord.Color:
+    try:
+        return discord.Color.from_str(ConfigManager.get("EMBED_COLOR", "0x2ECC71"))
+    except (TypeError, ValueError):
+        return discord.Color.green()
 
 
 class Paginator(discord.ui.View):
@@ -25,7 +33,7 @@ class Paginator(discord.ui.View):
         await self.update_message(interaction)
 
     def create_embed(self):
-        embed = discord.Embed(title=self.title, description="", color=discord.Color.gold())
+        embed = discord.Embed(title=self.title, description="", color=_embed_color())
         footer_text = self.get_footer_text()
         description = ""
         if self.data[0] == "No data found.":

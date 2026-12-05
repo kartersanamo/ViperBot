@@ -22,8 +22,8 @@ CATEGORY_COLORS: dict[str, int] = {
     "Security": 0xED4245,
     "Invite": 0x1ABC9C,
     "Command": 0x95A5A6,
-    "Bot": 0xF1C40F,
-    "Warning": 0xF1C40F,
+    "Bot": 0x2ECC71,
+    "Warning": 0x2ECC71,
     "Error": 0xED4245,
 }
 
