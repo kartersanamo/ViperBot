@@ -10,7 +10,7 @@ Discord utility + support-ticket bot for Viper MC.
   - `store` → https://vipermc.com/store
   - `crypto` → https://vipermc.com/crypto
 - **Embed editor** (`/embed`) - live Components V2 preview and send/edit helpers
-- **Information / Rules / Sync / Tickets panels** (`/send-message`) - persistent hubs posted from one command
+- **Information / Tickets panels** (`/send-message`) - Information hub (How to Play, Sync, Rules, Roles) and ticket Open panel
 - **Server logs** - management-style embeds to `LOGS_CHANNEL_ID`
 - **Tickets**:
   - Components V2 panel with Open buttons - General / HCF / KitMap / Store
@@ -71,13 +71,13 @@ Fill Discord category/role/channel IDs in `config.json` and each type in `ticket
 ## Other commands
 
 - `/embed` - staff embed editor
-- `/send-message` - Information, Rules, Sync, or Tickets panels
+- `/send-message` - Information or Tickets panels
 - `/viper-reload` - reload a cog
 - `/viper-sync` - re-sync slash commands
 
 ### Account sync
 
-Players can open sync from the Information hub (**Sync Account** next to How to Play), or staff can post a dedicated panel with `/send-message Sync`. The Information button replies with the same Components V2 layout (full-width banner above the card) plus Sync / Unsync. Players:
+Players open sync from the Information hub (**Sync Account** next to How to Play). The button replies with the Components V2 layout (full-width banner above the card) plus Sync / Unsync. Players:
 
 1. Join `play.vipermc.com` and run `/sync`
 2. Click **Sync Account** and enter the code

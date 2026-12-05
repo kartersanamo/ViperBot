@@ -11,8 +11,7 @@ from core.errors.logging import log_exception
 from core.loggers import log_tasks
 from services.permission_service import is_staff
 from ui.views.information_panel import InformationPanelView, send_information_panel
-from ui.views.rules_editor import RulesDraft, RulesEditorView
-from ui.views.sync_panel_view import SyncPanelView, send_sync_panel
+from ui.views.sync_panel_view import SyncPanelView
 from ui.views.tickets_panel_view import TicketsPanelView, send_tickets_panel
 
 
@@ -70,12 +69,6 @@ class SendConfirmView(ui.LayoutView):
 
         if option == "Information":
             summary = _information_summary()
-        elif option == "Sync":
-            summary = (
-                "**Account Verification** panel with Sync / Unsync buttons.\n"
-                "Includes the sync banner in the same message.\n"
-                "Players link their Discord to their Minecraft IGN via `/sync` in-game."
-            )
         elif option == "Tickets":
             summary = (
                 "**Viper Support** panel with Open buttons for General / HCF / KitMap / Store.\n"
@@ -118,8 +111,6 @@ class SendConfirmView(ui.LayoutView):
         try:
             if self.option == "Information":
                 message = await send_information_panel(self.destination)
-            elif self.option == "Sync":
-                message = await send_sync_panel(self.destination)
             elif self.option == "Tickets":
                 message = await send_tickets_panel(self.destination)
             else:
@@ -203,7 +194,7 @@ class SendMessage(commands.Cog):
     async def send_message(
         self,
         interaction: discord.Interaction,
-        option: Literal["Information", "Rules", "Sync", "Tickets"],
+        option: Literal["Information", "Tickets"],
         channel: discord.TextChannel | None = None,
     ):
         if interaction.guild is None:
@@ -239,15 +230,6 @@ class SendMessage(commands.Cog):
                     ephemeral=True,
                 )
                 return
-
-        if option == "Rules":
-            view = RulesEditorView(
-                owner_id=interaction.user.id,
-                destination=destination,
-                draft=RulesDraft.from_config(),
-            )
-            await interaction.response.send_message(view=view, ephemeral=True)
-            return
 
         view = SendConfirmView(
             owner_id=interaction.user.id,

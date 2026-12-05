@@ -4,8 +4,6 @@ import asyncio
 import datetime
 import json
 import os
-from typing import Any
-
 import discord
 import requests
 from discord import ui
@@ -295,12 +293,3 @@ class SyncPanelView(ui.LayoutView):
 def build_sync_ephemeral() -> tuple[SyncPanelView, discord.File | None]:
     """Same V2 layout as the public panel, for Information hub ephemerals."""
     return SyncPanelView(timeout=180.0), sync_banner_file()
-
-
-async def send_sync_panel(channel: discord.abc.Messageable) -> discord.Message:
-    banner = sync_banner_file()
-    view = SyncPanelView()
-    kwargs: dict[str, Any] = {"view": view}
-    if banner is not None:
-        kwargs["file"] = banner
-    return await channel.send(**kwargs)
