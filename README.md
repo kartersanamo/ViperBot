@@ -12,7 +12,7 @@ Discord utility + support-ticket bot for Viper MC.
 - **Embed editor** (`/embed`) — live Components V2 preview and send/edit helpers
 - **Information / Rules / Sync / Tickets panels** (`/send-message`) — persistent hubs posted from one command
 - **Server logs** — management-style embeds to `LOGS_CHANNEL_ID`
-- **Tickets** (ported from MinecadiaTickets):
+- **Tickets**:
   - Components V2 panel with Open buttons — General / HCF / KitMap / Store
   - Intake questions modal, close + transcript, add/remove/rename/move/private
   - Blacklist, ticket logs browser, active tickets, oldest, ticket counts
@@ -29,7 +29,7 @@ mysql -u ... -p discord_bot < assets/sql/tickets_schema.sql
 ./run.sh
 ```
 
-Ticket data uses **Viper-prefixed tables** in the shared MySQL DB (`viper_tickets`, `viper_blacklists`, `viper_staff_statistics`) so it never touches Minecadia’s `tickets` / `blacklists` / `staff_statistics`.
+Ticket data uses **Viper-prefixed tables** in MySQL (`viper_tickets`, `viper_blacklists`, `viper_staff_statistics`).
 
 Enable these **Privileged Gateway Intents** in the Discord Developer Portal:
 

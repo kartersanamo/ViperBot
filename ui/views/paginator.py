@@ -71,7 +71,7 @@ class Paginator(discord.ui.View):
     def get_footer_text(self):
         total_pages = int(len(self.data) / self.sep)
         total_pages += 1 if int(len(self.data)) % self.sep != 0 else 0
-        footer_text: str = f"Page {self.current_page}/{total_pages} ({len(self.data)} total) | Minecadia Tickets Bot"
+        footer_text: str = f"Page {self.current_page}/{total_pages} ({len(self.data)} total) | Viper Bot"
         footer_text += self.sorted if self.sorted else ""
         return footer_text
 

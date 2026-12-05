@@ -216,7 +216,7 @@ class Close(commands.Cog):
         closure: TranscriptClosure,
     ) -> str:
         content = (
-            f"Minecadia Tickets Bot: {header.ticket_type}\n"
+            f"Viper Tickets Bot: {header.ticket_type}\n"
             f"- Opened by: {header.owner} ({header.owner_id})\n"
             f"- Opened at: {header.opened_string}\n"
             f"- Channel ID: {header.channel_id}\n"

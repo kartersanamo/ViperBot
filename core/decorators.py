@@ -36,7 +36,7 @@ def task(action_name: str, log: bool = None):
 
 
 class TaskDecorator:
-    """Compatibility API for ported MinecadiaTickets modules."""
+    """Compatibility API for ported ticket modules."""
 
     @staticmethod
     def silent_task(action_name: str):

@@ -1,4 +1,4 @@
-"""No-op analytics logger (Minecadia shared analytics not used by Viper)."""
+"""No-op analytics logger (shared analytics not used by Viper)."""
 
 from __future__ import annotations
 
