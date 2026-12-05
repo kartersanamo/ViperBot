@@ -125,9 +125,6 @@ class TicketWelcomeView(ui.LayoutView):
                 ui.TextDisplay(f"**Recently closed**\n{previous_ticket_text}")
             )
 
-        children.append(
-            ui.TextDisplay(f"-# {ConfigManager.get('FOOTER', 'Viper Bot')}")
-        )
         self.add_item(ui.Container(*children, accent_colour=_accent()))
 
 
