@@ -13,6 +13,22 @@ from services.ticket_access_service import TicketAccessService
 from ui.views.info_button import InfoButton
 
 LOGO = "assets/Logo.png"
+TICKET_CUSTOM_PREFIX = "viper:ticket:"
+HISTORY_CUSTOM_ID = "viper:ticket:history"
+
+
+def parse_ticket_button_custom_id(custom_id: str | None) -> tuple[str, str] | None:
+    if not custom_id or not custom_id.startswith(TICKET_CUSTOM_PREFIX):
+        return None
+    if custom_id == HISTORY_CUSTOM_ID:
+        return None
+    payload = custom_id[len(TICKET_CUSTOM_PREFIX) :]
+    if "::" not in payload:
+        return None
+    category_name, ticket_type_name = payload.split("::", 1)
+    if not category_name or not ticket_type_name:
+        return None
+    return category_name, ticket_type_name
 
 
 class TicketCreationService:
@@ -120,15 +136,10 @@ class TicketCreationService:
         data = interaction.data
         if data is None:
             return "`❌` The data was not found!"
-        category_name = data.get("custom_id")
-        if category_name is None:
-            return "`❌` The category name was not found!"
-        values = data.get("values")
-        if values is None or not isinstance(values, list):
-            return "`❌` The values were not found!"
-        ticket_type = values[0]
-        if ticket_type is None:
-            return "`❌` The ticket type was not found!"
+        selection = parse_ticket_button_custom_id(data.get("custom_id"))
+        if selection is None:
+            return "`❌` The ticket category was not found!"
+        category_name, ticket_type = selection
         category_data = info.get(category_name, {})
         ticket_data = category_data.get(ticket_type, {})
 
@@ -224,16 +235,11 @@ class TicketCreationService:
         data = interaction.data
         if data is None:
             return None
-        custom_id = data.get("custom_id")
-        if custom_id is None:
+        selection = parse_ticket_button_custom_id(data.get("custom_id"))
+        if selection is None:
             return None
-        values = data.get("values")
-        if values is None or not isinstance(values, list) or not values:
-            return None
-        ticket_type_name = values[0]
-        if not isinstance(ticket_type_name, str):
-            return None
-        category_tickets = self.tickets.get(custom_id)
+        category_name, ticket_type_name = selection
+        category_tickets = self.tickets.get(category_name)
         if not category_tickets:
             return None
         ticket_info = category_tickets.get(ticket_type_name)
@@ -247,7 +253,7 @@ class TicketCreationService:
             )
             await interaction.edit_original_response(embed=embed)
             return None
-        ticket_type = f"{custom_id} ({ticket_type_name})"
+        ticket_type = f"{category_name} ({ticket_type_name})"
         guild = interaction.guild
         if guild is None:
             return None
@@ -337,7 +343,9 @@ class TicketCreationService:
         return channel
 
     @TaskDecorator.task(action_name="New Ticket")
-    async def new_ticket(self, interaction: discord.Interaction, view: discord.ui.View) -> None:
+    async def new_ticket(
+        self, interaction: discord.Interaction, view: discord.ui.View | None = None
+    ) -> None:
         embed = discord.Embed(
             description=f"📖 Attempting to create a new ticket for {interaction.user.mention}",
             color=discord.Color.from_str(ConfigManager.get(key="EMBED_COLOR")),
@@ -346,9 +354,8 @@ class TicketCreationService:
         await interaction.response.send_message(embed=embed, ephemeral=True)
         start = time.perf_counter()
 
-        if not interaction.message:
-            await interaction.response.send_message(content="`❌` Failed to edit the original interaction message")
-        else:
+        # Selects needed a re-edit to clear the chosen option; Open buttons do not.
+        if view is not None and not isinstance(view, discord.ui.LayoutView) and interaction.message:
             await interaction.message.edit(view=view)
 
         result = await self.check(interaction=interaction)

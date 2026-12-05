@@ -13,7 +13,7 @@ Discord utility + support-ticket bot for Viper MC.
 - **Information / Rules / Sync panels** (`/send-message`) — persistent hub, rules posting, and Discord ↔ Minecraft account sync
 - **Server logs** — management-style embeds to `LOGS_CHANNEL_ID`
 - **Tickets** (ported from MinecadiaTickets):
-  - Panel selects to open typed tickets (`/send-tickets`)
+  - Components V2 panel with Open buttons (`/send-tickets`) — General / HCF / KitMap / Store
   - Intake questions modal, close + transcript, add/remove/rename/move/private
   - Blacklist, ticket logs browser, active tickets, oldest, ticket counts
   - Live `tickets.json` editor (`/manage-tickets`)
@@ -47,7 +47,8 @@ Enable these **Privileged Gateway Intents** in the Discord Developer Portal:
   - `TICKET_CATEGORIES`, `ROLE_HIERARCHY`, `TICKET_ADMIN_ROLE_IDS`
 - `assets/tickets.json` — ticket panels/types (Category / Ticket Logs / Roles / Pings / Questions)
 - `assets/information.json` / `assets/rules.json` — information hub + rules (`allowed` / `disallowed` sections with banner paths)
-- `assets/banners/allowed.jpg` / `assets/banners/disallowed.jpg` — rules section banners
+- `assets/banners/allowed.png` / `assets/banners/disallowed.png` — rules section banners
+- `assets/banners/tickets.jpg` — ticket panel banner (same message as the Open-button card)
 
 Fill Discord category/role/channel IDs in `config.json` and each type in `tickets.json` (or use `/manage-tickets`) before going live.
 
@@ -55,7 +56,7 @@ Fill Discord category/role/channel IDs in `config.json` and each type in `ticket
 
 | Command | Purpose |
 |---------|---------|
-| `/send-tickets` | Post the open-ticket panel |
+| `/send-tickets` | Post the Open-button ticket panel (+ banner) |
 | `/close` | Close ticket + upload transcript |
 | `/add` `/remove` | Manage ticket members |
 | `/rename` `/move` | Channel lifecycle |
