@@ -24,7 +24,7 @@
   ],
   "how_to_play": {
     "title": "How to Join",
-    "body": "**Steps**\n> **1.** Open Minecraft Java **1.8+** (1.20+ recommended)\n> **2.** Click **Multiplayer** → **Add Server**\n> **3.** Set Server Address to `play.vipermc.com`\n> **4.** Click **Done**, then join\n\n**Server info**\n> IP · `play.vipermc.com`\n> Name · Viper\n> Versions · 1.8+",
+    "body": "**Steps**\n> **1.** Open Minecraft Java **1.8 recommended**\n> **2.** Click **Multiplayer** → **Add Server**\n> **3.** Set Server Address to `play.vipermc.com`\n> **4.** Click **Done**, then join\n\n**Server info**\n> IP · `play.vipermc.com`\n> Name · Viper\n> Versions · 1.8+",
     "image_url": null,
     "footer": "play.vipermc.com"
   },
@@ -36,8 +36,8 @@
     "unlink_hint": "-# Wish to unlink your account? Press the red **Unsync Account** button."
   },
   "message": {
-    "channel_id": null,
-    "message_id": null
+    "channel_id": 1576391067958378657,
+    "message_id": 1578798110493245463
   },
   "roles": {
     "title": "Notification Roles",
