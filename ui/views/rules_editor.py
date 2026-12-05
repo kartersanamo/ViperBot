@@ -29,6 +29,7 @@ def _quote_items(items: list[str]) -> str:
 class RulesSection:
     key: str
     banner: str
+    embed_color: str = ""
     body: str = ""
     items_heading: str = ""
     items: list[str] = field(default_factory=list)
@@ -45,6 +46,7 @@ class RulesSection:
         return cls(
             key=key,
             banner=str(data.get("banner") or ""),
+            embed_color=str(data.get("embed_color") or "").strip(),
             body=str(data.get("body") or "").strip(),
             items_heading=str(data.get("items_heading") or "").strip(),
             items=items,
@@ -62,8 +64,11 @@ class RulesSection:
             parts.append(self.footer)
         return "\n\n".join(parts)
 
-    def to_embed(self, color: discord.Color) -> discord.Embed:
-        return discord.Embed(description=self.build_description(), color=color)
+    def color(self) -> discord.Color:
+        return _accent(self.embed_color or None)
+
+    def to_embed(self) -> discord.Embed:
+        return discord.Embed(description=self.build_description(), color=self.color())
 
     def banner_path(self) -> Path | None:
         if not self.banner:
@@ -76,7 +81,6 @@ class RulesSection:
 
 @dataclass
 class RulesDraft:
-    embed_color: str = "0x9B59F6"
     allowed: RulesSection = field(
         default_factory=lambda: RulesSection(key="allowed", banner="")
     )
@@ -88,13 +92,9 @@ class RulesDraft:
     def from_config(cls, data: dict[str, Any] | None = None) -> RulesDraft:
         raw = data if data is not None else ConfigManager.load("rules")
         return cls(
-            embed_color=str(raw.get("embed_color") or ConfigManager.get("EMBED_COLOR")),
             allowed=RulesSection.from_dict("allowed", raw.get("allowed")),
             disallowed=RulesSection.from_dict("disallowed", raw.get("disallowed")),
         )
-
-    def color(self) -> discord.Color:
-        return _accent(self.embed_color)
 
     def sections(self) -> list[RulesSection]:
         return [self.allowed, self.disallowed]
@@ -108,7 +108,7 @@ class RulesDraft:
             chunks.pop()
         return ui.Container(
             ui.TextDisplay("\n\n".join(chunks)),
-            accent_colour=self.color(),
+            accent_colour=self.allowed.color(),
         )
 
     def to_v2_container(self) -> ui.Container:
@@ -132,12 +132,11 @@ class RulesDraft:
     ) -> list[discord.Message]:
         """Post as: banner → embed → banner → embed (four separate messages)."""
         messages: list[discord.Message] = []
-        color = self.color()
         for section in self.sections():
             banner = section.banner_path()
             if banner is not None:
                 messages.append(await channel.send(file=discord.File(banner)))
-            messages.append(await channel.send(embed=section.to_embed(color)))
+            messages.append(await channel.send(embed=section.to_embed()))
         return messages
 
 

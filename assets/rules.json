@@ -1,7 +1,7 @@
 {
-  "embed_color": "0x9B59F6",
   "allowed": {
-    "banner": "assets/banners/allowed.jpg",
+    "banner": "assets/banners/allowed.png",
+    "embed_color": "0x4EA95C",
     "body": "These are the behaviours we expect from everyone in the Viper Discord.\n\nFollowing them helps keep the community welcoming, fair, and fun for all members.",
     "items_heading": "You are encouraged to:",
     "items": [
@@ -14,7 +14,8 @@
     "footer": "Good behaviour makes Viper better for everyone."
   },
   "disallowed": {
-    "banner": "assets/banners/disallowed.jpg",
+    "banner": "assets/banners/disallowed.png",
+    "embed_color": "0x780F23",
     "body": "Breaking these guidelines can result in mutes, kicks, or bans. Staff decisions are final.\n\nMembers found breaking these rules can expect their access to be restricted or removed.",
     "items_heading": "Rule breakers can also expect:",
     "items": [
