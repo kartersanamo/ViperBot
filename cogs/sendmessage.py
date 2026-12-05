@@ -36,7 +36,7 @@ def _information_summary() -> str:
     return (
         f"**{panel.get('title', 'Welcome to Viper')}**\n"
         f"{panel.get('body', '')}\n\n"
-        f"-# Buttons · How to Play, Roles, Rules\n"
+        f"-# Buttons · How to Play, Sync Account, Roles, Rules\n"
         f"-# Links · {link_labels}\n"
         f"-# Roles configured · {role_count}"
     )

@@ -120,6 +120,21 @@ class RulesDraft:
         view.add_item(self.to_v2_container())
         return view
 
+    def ephemeral_payload(self) -> tuple[list[discord.Embed], list[discord.File]]:
+        """Banner embed + content embed per section, for one ephemeral message."""
+        embeds: list[discord.Embed] = []
+        files: list[discord.File] = []
+        for section in self.sections():
+            banner = section.banner_path()
+            if banner is not None:
+                filename = banner.name
+                files.append(discord.File(banner, filename=filename))
+                banner_embed = discord.Embed(color=section.color())
+                banner_embed.set_image(url=f"attachment://{filename}")
+                embeds.append(banner_embed)
+            embeds.append(section.to_embed())
+        return embeds, files
+
     def status_line(self) -> str:
         return (
             f"Allowed {len(self.allowed.items)} · "

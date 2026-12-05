@@ -247,6 +247,57 @@ class UnsyncAccountButton(ui.Button):
             await refresh_verify_panel(interaction)
 
 
+SYNC_INTRO = (
+    "In order to receive support from our staff team, you will need to verify yourself first. "
+    "This is a quick process - do not be worried."
+)
+SYNC_STEPS = (
+    "**Steps**\n"
+    "> **1)** Connect to **`play.vipermc.com`**\n"
+    "> **2)** Type **`/sync`** in one of our lobbies\n"
+    "> **3)** Copy the code, return to Discord, and click the green **Sync Account** button\n"
+    "> **4)** Enter your sync code in the pop-up, press submit, and you're done!"
+)
+SYNC_ALT = (
+    "**Can't join play.vipermc.com?**\n"
+    "Connect to **`sync.vipermc.com`** instead - you'll get a code on the server screen, "
+    "then come back here and click **Sync Account** below."
+)
+SYNC_UNLINK_HINT = (
+    "-# Wish to unlink your account? Press the red **Unsync Account** button."
+)
+SYNC_DESCRIPTION = "\n\n".join((SYNC_INTRO, SYNC_STEPS, SYNC_ALT, SYNC_UNLINK_HINT))
+
+
+class SyncButtonsView(ui.View):
+    """Classic Sync / Unsync buttons for ephemeral embed replies."""
+
+    def __init__(self, *, timeout: float | None = 180.0) -> None:
+        super().__init__(timeout=timeout)
+        self.add_item(SyncAccountButton())
+        self.add_item(UnsyncAccountButton())
+
+
+def build_sync_ephemeral() -> tuple[list[discord.Embed], list[discord.File], SyncButtonsView]:
+    """Banner embed + content embed in one ephemeral message."""
+    embeds: list[discord.Embed] = []
+    files: list[discord.File] = []
+    banner = sync_banner_file()
+    if banner is not None:
+        files.append(banner)
+        banner_embed = discord.Embed(color=_accent())
+        banner_embed.set_image(url=sync_banner_attachment_url())
+        embeds.append(banner_embed)
+    embeds.append(
+        discord.Embed(
+            title="Account Verification",
+            description=SYNC_DESCRIPTION,
+            color=_accent(),
+        )
+    )
+    return embeds, files, SyncButtonsView()
+
+
 class SyncPanelView(ui.LayoutView):
     """Persistent Components V2 sync panel with banner + Sync/Unsync buttons."""
 
@@ -257,29 +308,13 @@ class SyncPanelView(ui.LayoutView):
             self.add_item(ui.MediaGallery(discord.MediaGalleryItem(banner_url)))
 
         children: list = [
-            ui.TextDisplay(
-                "# Account Verification\n"
-                "In order to receive support from our staff team, you will need to verify yourself first. "
-                "This is a quick process - do not be worried."
-            ),
+            ui.TextDisplay(f"# Account Verification\n{SYNC_INTRO}"),
             ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
-            ui.TextDisplay(
-                "**Steps**\n"
-                "> **1)** Connect to **`play.vipermc.com`**\n"
-                "> **2)** Type **`/sync`** in one of our lobbies\n"
-                "> **3)** Copy the code, return to Discord, and click the green **Sync Account** button\n"
-                "> **4)** Enter your sync code in the pop-up, press submit, and you're done!"
-            ),
+            ui.TextDisplay(SYNC_STEPS),
             ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
-            ui.TextDisplay(
-                "**Can't join play.vipermc.com?**\n"
-                "Connect to **`sync.vipermc.com`** instead - you'll get a code on the server screen, "
-                "then come back here and click **Sync Account** below."
-            ),
+            ui.TextDisplay(SYNC_ALT),
             ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
-            ui.TextDisplay(
-                "-# Wish to unlink your account? Press the red **Unsync Account** button."
-            ),
+            ui.TextDisplay(SYNC_UNLINK_HINT),
             ui.ActionRow(SyncAccountButton(), UnsyncAccountButton()),
             ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
             ui.TextDisplay(f"-# {ConfigManager.get('FOOTER', 'Viper Bot')}"),

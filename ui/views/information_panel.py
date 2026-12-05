@@ -11,6 +11,7 @@ from core.errors.logging import log_exception
 from core.loggers import log_tasks
 
 CUSTOM_HOWTO = "viper:info:howto"
+CUSTOM_SYNC = "viper:info:sync"
 CUSTOM_ROLES = "viper:info:roles"
 CUSTOM_RULES = "viper:info:rules"
 CUSTOM_ROLES_SELECT = "viper:info:roles:select"
@@ -297,6 +298,15 @@ class InformationPanelView(ui.LayoutView):
         howto.callback = self._how_to_play
         action_buttons.append(howto)
 
+        sync = ui.Button(
+            label="Sync Account",
+            style=discord.ButtonStyle.success,
+            emoji="✅",
+            custom_id=CUSTOM_SYNC,
+        )
+        sync.callback = self._sync
+        action_buttons.append(sync)
+
         if _configured_roles():
             roles = ui.Button(
                 label="Roles",
@@ -359,6 +369,25 @@ class InformationPanelView(ui.LayoutView):
         except Exception as exc:
             await _fail(interaction, component="info_howto", exc=exc)
 
+    async def _sync(self, interaction: discord.Interaction) -> None:
+        try:
+            from ui.views.sync_panel_view import build_sync_ephemeral
+
+            embeds, files, view = build_sync_ephemeral()
+            kwargs: dict[str, Any] = {
+                "embeds": embeds,
+                "view": view,
+                "ephemeral": True,
+            }
+            if files:
+                kwargs["files"] = files
+            await interaction.response.send_message(**kwargs)
+            log_tasks.info(
+                f"{interaction.user} ({interaction.user.id}) opened Sync Account"
+            )
+        except Exception as exc:
+            await _fail(interaction, component="info_sync", exc=exc)
+
     async def _roles(self, interaction: discord.Interaction) -> None:
         try:
             if not isinstance(interaction.user, discord.Member):
@@ -382,10 +411,11 @@ class InformationPanelView(ui.LayoutView):
             from ui.views.rules_editor import RulesDraft
 
             draft = RulesDraft.from_config()
-            await interaction.response.send_message(
-                view=_ephemeral_layout(draft.to_v2_container()),
-                ephemeral=True,
-            )
+            embeds, files = draft.ephemeral_payload()
+            kwargs: dict[str, Any] = {"embeds": embeds, "ephemeral": True}
+            if files:
+                kwargs["files"] = files
+            await interaction.response.send_message(**kwargs)
             log_tasks.info(
                 f"{interaction.user} ({interaction.user.id}) opened Rules"
             )
