@@ -102,9 +102,10 @@ class RulesDraft:
     def preview_container(self) -> ui.Container:
         chunks: list[str] = []
         for section in self.sections():
-            label = section.key.upper()
-            chunks.append(f"## {label}")
             chunks.append(section.build_description() or "_Empty section_")
+            chunks.append("---")
+        if chunks and chunks[-1] == "---":
+            chunks.pop()
         return ui.Container(
             ui.TextDisplay("\n\n".join(chunks)),
             accent_colour=self.color(),
@@ -123,25 +124,20 @@ class RulesDraft:
         return (
             f"Allowed {len(self.allowed.items)} · "
             f"Disallowed {len(self.disallowed.items)} · "
-            "banner + embed each"
+            "banner, embed, banner, embed"
         )
 
     async def post_to(
         self, channel: discord.TextChannel | discord.Thread
     ) -> list[discord.Message]:
+        """Post as: banner → embed → banner → embed (four separate messages)."""
         messages: list[discord.Message] = []
         color = self.color()
         for section in self.sections():
-            embed = section.to_embed(color)
             banner = section.banner_path()
             if banner is not None:
-                message = await channel.send(
-                    file=discord.File(banner),
-                    embed=embed,
-                )
-            else:
-                message = await channel.send(embed=embed)
-            messages.append(message)
+                messages.append(await channel.send(file=discord.File(banner)))
+            messages.append(await channel.send(embed=section.to_embed(color)))
         return messages
 
 
@@ -297,7 +293,7 @@ class PostRulesButton(ui.Button):
             ui.Container(
                 ui.TextDisplay(
                     f"# Posted\n"
-                    f"`✅` **Rules** posted as ALLOWED + DISALLOWED "
+                    f"`✅` **Rules** posted (banner → embed → banner → embed) "
                     f"in {self.editor.destination.mention}.\n"
                     f"{jump}"
                 ),
@@ -361,8 +357,8 @@ class RulesEditorView(ui.LayoutView):
         lines = [
             "# Send Rules",
             (
-                f"Posts **ALLOWED** then **DISALLOWED** "
-                f"(banner image + embed each) to {self.destination.mention}."
+                f"Posts banner → embed → banner → embed "
+                f"to {self.destination.mention}."
             ),
         ]
         if self.notice:
