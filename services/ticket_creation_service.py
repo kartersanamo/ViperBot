@@ -8,11 +8,8 @@ from core.database import DatabasePool
 from core.decorators import TaskDecorator
 from core.loggers import log_tasks
 from services.active_ticket_cache import active_ticket_cache
-from services.embed_service import EmbedService
 from services.ticket_access_service import TicketAccessService
-from ui.views.info_button import InfoButton
-
-LOGO = "assets/Logo.png"
+from ui.views.ticket_welcome_view import send_ticket_welcome
 TICKET_CUSTOM_PREFIX = "viper:ticket:"
 HISTORY_CUSTOM_ID = "viper:ticket:history"
 
@@ -289,28 +286,11 @@ class TicketCreationService:
             color=discord.Color.from_str(ConfigManager.get("EMBED_COLOR")),
         )
         await interaction.edit_original_response(embed=embed)
-        description = (
-            f"Hey {interaction.user.mention}!\n"
-            "\n"
-            "You have created a new ticket!\n"
-            f"**Type:** {ticket_type}\n"
-            "\n"
-        )
-        description += ticket_info["Message"]
-        if TicketAccessService.uses_user_only_access(ticket_type_name, ticket_info):
-            description += "\n \n**Your request has been submitted. The assigned team will review it shortly.**"
-        else:
-            description += "\n \n**One of our staff members will be with you shortly.**"
-        embed = discord.Embed(
-            color=discord.Color.from_str(ConfigManager.get("EMBED_COLOR")),
-            description=description,
-        )
-        logo_url = EmbedService.get_logo_url(LOGO)
-        embed.set_footer(text=ConfigManager.get("FOOTER"), icon_url=logo_url)
-        await channel.send(
-            embed=embed,
-            view=InfoButton(ticket_type, ticket_info),
-            file=discord.File("assets/Logo.png"),
+        await send_ticket_welcome(
+            channel,
+            user=user,
+            ticket_type=ticket_type,
+            ticket_info=ticket_info,
         )
         privated = ""
         if any(
