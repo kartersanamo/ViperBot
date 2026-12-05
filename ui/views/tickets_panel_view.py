@@ -17,13 +17,12 @@ from services.ticket_creation_service import (
 from ui.views.paginator import Paginator
 
 TICKETS_BANNER = "assets/banners/tickets.jpg"
+# Matches the vibrant purple glow on assets/banners/tickets.jpg
+TICKETS_ACCENT = 0x7A23AE
 
 
 def _accent() -> discord.Color:
-    try:
-        return discord.Color.from_str(ConfigManager.get("EMBED_COLOR", "0x2ECC71"))
-    except (TypeError, ValueError):
-        return discord.Color.green()
+    return discord.Color(TICKETS_ACCENT)
 
 
 def tickets_banner_file() -> discord.File | None:
