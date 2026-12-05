@@ -1,104 +1,104 @@
 {
-  "TOGGLE_STATUS": "Enabled",
-  "General Support": {
-    "General Help": {
-      "Status": "Enabled",
-      "Ticket Logs": 1578778507272781955,
-      "Emoji": "❓",
-      "Description": "Questions, connection help, Discord issues, and anything else",
-      "Category": 1578777935261728840,
-      "Message": "Please describe your question in as much detail as possible.",
-      "Roles": [],
-      "Pings": [],
-      "Questions": [
-        {
-          "Label": "What is your in-game name?",
-          "Placeholder": "Your Minecraft IGN...",
-          "Length": "Short"
-        },
-        {
-          "Label": "How can we help?",
-          "Placeholder": "Describe your question or issue...",
-          "Length": "Long"
-        }
-      ]
-    }
-  },
-  "HCF Support": {
-    "HCF Help": {
-      "Status": "Enabled",
-      "Ticket Logs": 1578778507272781955,
-      "Emoji": "⚔️",
-      "Description": "Claims, fights, kits, glitches, and HCF-specific issues",
-      "Category": 1578778800068632766,
-      "Message": "Please describe your HCF issue in as much detail as possible.",
-      "Roles": [],
-      "Pings": [],
-      "Questions": [
-        {
-          "Label": "What is your in-game name?",
-          "Placeholder": "Your Minecraft IGN...",
-          "Length": "Short"
-        },
-        {
-          "Label": "How can we help?",
-          "Placeholder": "Describe your HCF question or issue...",
-          "Length": "Long"
-        }
-      ]
-    }
-  },
-  "KitMap Support": {
-    "KitMap Help": {
-      "Status": "Enabled",
-      "Ticket Logs": 1578778507272781955,
-      "Emoji": "🗺️",
-      "Description": "Kits, map issues, and KitMap-specific help",
-      "Category": 1578778930159288381,
-      "Message": "Please describe your KitMap issue in as much detail as possible.",
-      "Roles": [],
-      "Pings": [],
-      "Questions": [
-        {
-          "Label": "What is your in-game name?",
-          "Placeholder": "Your Minecraft IGN...",
-          "Length": "Short"
-        },
-        {
-          "Label": "How can we help?",
-          "Placeholder": "Describe your KitMap question or issue...",
-          "Length": "Long"
-        }
-      ]
-    }
-  },
-  "Store Support": {
-    "Store Help": {
-      "Status": "Enabled",
-      "Ticket Logs": 1578778548900986951,
-      "Emoji": "🛒",
-      "Description": "Purchases, ranks, crypto, and store delivery",
-      "Category": 1578778975914823801,
-      "Message": "Have your purchase email and transaction ID ready.",
-      "Roles": [],
-      "Pings": [],
-      "Questions": [
-        {
-          "Label": "Purchase email",
-          "Placeholder": "person@gmail.com...",
-          "Length": "Short"
-        },
-        {
-          "Label": "Transaction ID",
-          "Placeholder": "Found in your receipt email...",
-          "Length": "Short"
-        },
-        {
-          "Label": "How can we help?",
-          "Placeholder": "Describe the store issue...",
-          "Length": "Long"
-        }
-      ]
-    }
-  }
+   "TOGGLE_STATUS": "Enabled",
+   "General Support": {
+      "General Help": {
+         "Status": "Enabled",
+         "Ticket Logs": 1578778507272781955,
+         "Emoji": "\u2753",
+         "Description": "Questions, connection help, Discord issues, and anything else",
+         "Category": 1578777935261728840,
+         "Message": "Please describe your question in as much detail as possible.",
+         "Roles": [],
+         "Pings": [],
+         "Questions": [
+            {
+               "Label": "What is your in-game name?",
+               "Placeholder": "Your Minecraft IGN...",
+               "Length": "Short"
+            },
+            {
+               "Label": "How can we help?",
+               "Placeholder": "Describe your question or issue...",
+               "Length": "Long"
+            }
+         ]
+      }
+   },
+   "HCF Support": {
+      "HCF Help": {
+         "Status": "Enabled",
+         "Ticket Logs": 1578778507272781955,
+         "Emoji": "\u2694\ufe0f",
+         "Description": "Claims, fights, kits, glitches, and HCF-specific issues",
+         "Category": 1578778800068632766,
+         "Message": "Please describe your HCF issue in as much detail as possible.",
+         "Roles": [],
+         "Pings": [],
+         "Questions": [
+            {
+               "Label": "What is your in-game name?",
+               "Placeholder": "Your Minecraft IGN...",
+               "Length": "Short"
+            },
+            {
+               "Label": "How can we help?",
+               "Placeholder": "Describe your HCF question or issue...",
+               "Length": "Long"
+            }
+         ]
+      }
+   },
+   "KitMap Support": {
+      "KitMap Help": {
+         "Status": "Enabled",
+         "Ticket Logs": 1578778507272781955,
+         "Emoji": "\ud83d\uddfa\ufe0f",
+         "Description": "Kits, map issues, and KitMap-specific help",
+         "Category": 1578778930159288381,
+         "Message": "Please describe your KitMap issue in as much detail as possible.",
+         "Roles": [],
+         "Pings": [],
+         "Questions": [
+            {
+               "Label": "What is your in-game name?",
+               "Placeholder": "Your Minecraft IGN...",
+               "Length": "Short"
+            },
+            {
+               "Label": "How can we help?",
+               "Placeholder": "Describe your KitMap question or issue...",
+               "Length": "Long"
+            }
+         ]
+      }
+   },
+   "Store Support": {
+      "Store Help": {
+         "Status": "Enabled",
+         "Ticket Logs": 1578778548900986951,
+         "Emoji": "\ud83d\uded2",
+         "Description": "Purchases, ranks, crypto, and store delivery",
+         "Category": 1578778975914823801,
+         "Message": "Have your purchase email and transaction ID ready.",
+         "Roles": [],
+         "Pings": [],
+         "Questions": [
+            {
+               "Label": "Purchase email",
+               "Placeholder": "person@gmail.com...",
+               "Length": "Short"
+            },
+            {
+               "Label": "Transaction ID",
+               "Placeholder": "Found in your receipt email...",
+               "Length": "Short"
+            },
+            {
+               "Label": "How can we help?",
+               "Placeholder": "Describe the store issue...",
+               "Length": "Long"
+            }
+         ]
+      }
+   }
 }
