@@ -266,43 +266,13 @@ SYNC_ALT = (
 SYNC_UNLINK_HINT = (
     "-# Wish to unlink your account? Press the red **Unsync Account** button."
 )
-SYNC_DESCRIPTION = "\n\n".join((SYNC_INTRO, SYNC_STEPS, SYNC_ALT, SYNC_UNLINK_HINT))
-
-
-class SyncButtonsView(ui.View):
-    """Classic Sync / Unsync buttons for ephemeral embed replies."""
-
-    def __init__(self, *, timeout: float | None = 180.0) -> None:
-        super().__init__(timeout=timeout)
-        self.add_item(SyncAccountButton())
-        self.add_item(UnsyncAccountButton())
-
-
-def build_sync_ephemeral() -> tuple[list[discord.Embed], list[discord.File], SyncButtonsView]:
-    """Banner embed + content embed in one ephemeral message."""
-    embeds: list[discord.Embed] = []
-    files: list[discord.File] = []
-    banner = sync_banner_file()
-    if banner is not None:
-        files.append(banner)
-        banner_embed = discord.Embed(color=_accent())
-        banner_embed.set_image(url=sync_banner_attachment_url())
-        embeds.append(banner_embed)
-    embeds.append(
-        discord.Embed(
-            title="Account Verification",
-            description=SYNC_DESCRIPTION,
-            color=_accent(),
-        )
-    )
-    return embeds, files, SyncButtonsView()
 
 
 class SyncPanelView(ui.LayoutView):
-    """Persistent Components V2 sync panel with banner + Sync/Unsync buttons."""
+    """Components V2 sync panel: full-width banner, then card + Sync/Unsync."""
 
-    def __init__(self) -> None:
-        super().__init__(timeout=None)
+    def __init__(self, *, timeout: float | None = None) -> None:
+        super().__init__(timeout=timeout)
         banner_url = sync_banner_attachment_url()
         if banner_url:
             self.add_item(ui.MediaGallery(discord.MediaGalleryItem(banner_url)))
@@ -320,6 +290,11 @@ class SyncPanelView(ui.LayoutView):
             ui.TextDisplay(f"-# {ConfigManager.get('FOOTER', 'Viper Bot')}"),
         ]
         self.add_item(ui.Container(*children, accent_colour=_accent()))
+
+
+def build_sync_ephemeral() -> tuple[SyncPanelView, discord.File | None]:
+    """Same V2 layout as the public panel, for Information hub ephemerals."""
+    return SyncPanelView(timeout=180.0), sync_banner_file()
 
 
 async def send_sync_panel(channel: discord.abc.Messageable) -> discord.Message:

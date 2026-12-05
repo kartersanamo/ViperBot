@@ -120,20 +120,29 @@ class RulesDraft:
         view.add_item(self.to_v2_container())
         return view
 
-    def ephemeral_payload(self) -> tuple[list[discord.Embed], list[discord.File]]:
-        """Banner embed + content embed per section, for one ephemeral message."""
-        embeds: list[discord.Embed] = []
+    def ephemeral_layout(
+        self, *, timeout: float | None = 180.0
+    ) -> tuple[ui.LayoutView, list[discord.File]]:
+        """Full-width banner above each section card (Components V2)."""
+        view = ui.LayoutView(timeout=timeout)
         files: list[discord.File] = []
         for section in self.sections():
             banner = section.banner_path()
             if banner is not None:
                 filename = banner.name
                 files.append(discord.File(banner, filename=filename))
-                banner_embed = discord.Embed(color=section.color())
-                banner_embed.set_image(url=f"attachment://{filename}")
-                embeds.append(banner_embed)
-            embeds.append(section.to_embed())
-        return embeds, files
+                view.add_item(
+                    ui.MediaGallery(
+                        discord.MediaGalleryItem(f"attachment://{filename}")
+                    )
+                )
+            view.add_item(
+                ui.Container(
+                    ui.TextDisplay(section.build_description() or "_Empty section_"),
+                    accent_colour=section.color(),
+                )
+            )
+        return view, files
 
     def status_line(self) -> str:
         return (

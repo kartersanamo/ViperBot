@@ -373,14 +373,10 @@ class InformationPanelView(ui.LayoutView):
         try:
             from ui.views.sync_panel_view import build_sync_ephemeral
 
-            embeds, files, view = build_sync_ephemeral()
-            kwargs: dict[str, Any] = {
-                "embeds": embeds,
-                "view": view,
-                "ephemeral": True,
-            }
-            if files:
-                kwargs["files"] = files
+            view, banner = build_sync_ephemeral()
+            kwargs: dict[str, Any] = {"view": view, "ephemeral": True}
+            if banner is not None:
+                kwargs["file"] = banner
             await interaction.response.send_message(**kwargs)
             log_tasks.info(
                 f"{interaction.user} ({interaction.user.id}) opened Sync Account"
@@ -411,8 +407,8 @@ class InformationPanelView(ui.LayoutView):
             from ui.views.rules_editor import RulesDraft
 
             draft = RulesDraft.from_config()
-            embeds, files = draft.ephemeral_payload()
-            kwargs: dict[str, Any] = {"embeds": embeds, "ephemeral": True}
+            view, files = draft.ephemeral_layout()
+            kwargs: dict[str, Any] = {"view": view, "ephemeral": True}
             if files:
                 kwargs["files"] = files
             await interaction.response.send_message(**kwargs)

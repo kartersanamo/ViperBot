@@ -76,7 +76,7 @@ Fill Discord category/role/channel IDs in `config.json` and each type in `ticket
 
 ### Account sync
 
-Players can open sync from the Information hub (**Sync Account** next to How to Play), or staff can post a dedicated panel with `/send-message Sync`. The Information button replies with two embeds in one ephemeral (banner, then instructions) plus Sync / Unsync. Players:
+Players can open sync from the Information hub (**Sync Account** next to How to Play), or staff can post a dedicated panel with `/send-message Sync`. The Information button replies with the same Components V2 layout (full-width banner above the card) plus Sync / Unsync. Players:
 
 1. Join `play.vipermc.com` and run `/sync`
 2. Click **Sync Account** and enter the code
