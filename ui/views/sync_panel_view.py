@@ -260,7 +260,7 @@ class SyncPanelView(ui.LayoutView):
             ui.TextDisplay(
                 "# Account Verification\n"
                 "In order to receive support from our staff team, you will need to verify yourself first. "
-                "This is a quick process — do not be worried."
+                "This is a quick process - do not be worried."
             ),
             ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
             ui.TextDisplay(
@@ -273,7 +273,7 @@ class SyncPanelView(ui.LayoutView):
             ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
             ui.TextDisplay(
                 "**Can't join play.vipermc.com?**\n"
-                "Connect to **`sync.vipermc.com`** instead — you'll get a code on the server screen, "
+                "Connect to **`sync.vipermc.com`** instead - you'll get a code on the server screen, "
                 "then come back here and click **Sync Account** below."
             ),
             ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),

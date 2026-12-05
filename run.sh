@@ -32,10 +32,10 @@ while true; do
     fi
 
     if [ "$code" -eq 130 ] || [ "$code" -eq 143 ]; then
-        echo "$BOT_NAME interrupted — not restarting." >&2
+        echo "$BOT_NAME interrupted - not restarting." >&2
         break
     fi
 
-    echo "$BOT_NAME exited with code $code — restarting in ${RESTART_DELAY}s..." >&2
+    echo "$BOT_NAME exited with code $code - restarting in ${RESTART_DELAY}s..." >&2
     sleep "$RESTART_DELAY"
 done

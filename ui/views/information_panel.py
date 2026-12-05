@@ -263,7 +263,7 @@ class RoleMenuView(ui.LayoutView):
 
         lines = [
             f"{opt.get('emoji', '•')} **{opt.get('label')}**"
-            + (f" — {opt['description']}" if opt.get("description") else "")
+            + (f" - {opt['description']}" if opt.get("description") else "")
             for opt in configured
         ]
         select = RoleToggleSelect(member)

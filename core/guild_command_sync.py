@@ -63,7 +63,7 @@ async def _sync_tree(
             if _is_retryable_sync_error(exc) and attempt < MAX_SYNC_ATTEMPTS:
                 delay = RETRY_BASE_DELAY_SECONDS * attempt
                 warn(
-                    "%s command sync failed (%s) — retrying in %ss (%s/%s)",
+                    "%s command sync failed (%s) - retrying in %ss (%s/%s)",
                     label.title(),
                     getattr(exc, "status", exc.code),
                     delay,
@@ -90,11 +90,11 @@ async def sync_guild_commands(
 
     guild_id = resolve_guild_id(config_guild_id)
     if guild_id is None:
-        warn("DISCORD_GUILD_ID not set — skipping command sync; global sync is disabled")
+        warn("DISCORD_GUILD_ID not set - skipping command sync; global sync is disabled")
         return []
 
     if not bot.application_id:
-        warn("application_id not ready — skipping command sync")
+        warn("application_id not ready - skipping command sync")
         return []
 
     guild = discord.Object(id=guild_id)
@@ -104,7 +104,7 @@ async def sync_guild_commands(
         guild_cmds = await _sync_tree(bot, warn, guild=guild)
     except discord.HTTPException as exc:
         warn(
-            "Guild command sync failed after retries (%s) — bot will continue.",
+            "Guild command sync failed after retries (%s) - bot will continue.",
             getattr(exc, "status", exc.code),
         )
         return []
@@ -116,7 +116,7 @@ async def sync_guild_commands(
         global_cmds = await _sync_tree(bot, warn, guild=None)
     except discord.HTTPException as exc:
         warn(
-            "Global command clear failed after retries (%s) — duplicates may remain.",
+            "Global command clear failed after retries (%s) - duplicates may remain.",
             getattr(exc, "status", exc.code),
         )
     else:

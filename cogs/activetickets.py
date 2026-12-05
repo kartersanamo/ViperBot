@@ -149,7 +149,7 @@ class ActiveTickets(commands.Cog):
             lines = []
             for mention, cat in tickets:
                 safe_cat = cat.replace("`", "'")
-                lines.append(f"- {mention} — `{safe_cat}`")
+                lines.append(f"- {mention} - `{safe_cat}`")
             for block in self._chunk_line_blocks(lines, 3500):
                 inner.append(discord.ui.TextDisplay(block))
 

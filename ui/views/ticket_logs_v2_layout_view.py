@@ -1,4 +1,4 @@
-"""Ticket logs slash command — Components V2 browser for closed tickets."""
+"""Ticket logs slash command - Components V2 browser for closed tickets."""
 
 from __future__ import annotations
 

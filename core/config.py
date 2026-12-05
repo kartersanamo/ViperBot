@@ -94,7 +94,7 @@ class ConfigManager:
 
     @staticmethod
     def _coerce_null_ids(data: dict) -> None:
-        """Discord snowflake lookups reject None — treat missing IDs as 0."""
+        """Discord snowflake lookups reject None - treat missing IDs as 0."""
         for key in ("ROLE_IDS", "CHANNEL_IDS"):
             mapping = data.get(key)
             if isinstance(mapping, dict):

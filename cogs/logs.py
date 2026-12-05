@@ -32,7 +32,7 @@ class Logs(commands.Cog):
                 logger.addHandler(self._handler)
         if self.logs.channel_id() is None:
             log_tasks.warning(
-                "LOGS_CHANNEL_ID is not set — Discord event logs are disabled"
+                "LOGS_CHANNEL_ID is not set - Discord event logs are disabled"
             )
 
     async def cog_unload(self) -> None:
@@ -85,7 +85,7 @@ class Logs(commands.Cog):
             self.logs.send(
                 "Bot",
                 "Disconnected",
-                summary="Gateway lost — Discord will usually reconnect automatically.",
+                summary="Gateway lost - Discord will usually reconnect automatically.",
             ),
         )
 
@@ -175,7 +175,7 @@ class Logs(commands.Cog):
         joined = (
             discord.utils.format_dt(member.joined_at, "R")
             if member.joined_at
-            else "—"
+            else "-"
         )
         await self._safe(
             "log_member_leave",
@@ -198,7 +198,7 @@ class Logs(commands.Cog):
         if not self._guild_ok(guild):
             return
         reason = "No reason provided"
-        moderator = "—"
+        moderator = "-"
         try:
             async for entry in guild.audit_logs(
                 limit=5, action=discord.AuditLogAction.ban
@@ -232,7 +232,7 @@ class Logs(commands.Cog):
     async def on_member_unban(self, guild: discord.Guild, user: discord.User) -> None:
         if not self._guild_ok(guild):
             return
-        moderator = "—"
+        moderator = "-"
         try:
             async for entry in guild.audit_logs(
                 limit=5, action=discord.AuditLogAction.unban
@@ -457,8 +457,8 @@ class Logs(commands.Cog):
             ):
                 if before.topic != after.topic:
                     lines.append(
-                        f"Topic Before: {before.topic or '—'}\n"
-                        f"Topic After: {after.topic or '—'}"
+                        f"Topic Before: {before.topic or '-'}\n"
+                        f"Topic After: {after.topic or '-'}"
                     )
                 if before.slowmode_delay != after.slowmode_delay:
                     lines.append(

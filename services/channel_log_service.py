@@ -36,7 +36,7 @@ def new_event_id() -> str:
 
 def truncate(text: str | None, limit: int = 1000) -> str:
     if not text:
-        return "—"
+        return "-"
     text = str(text)
     if len(text) <= limit:
         return text
@@ -45,7 +45,7 @@ def truncate(text: str | None, limit: int = 1000) -> str:
 
 def format_user(user: discord.abc.User | None) -> str:
     if user is None:
-        return "—"
+        return "-"
     return f"{user.mention} (`{user.id}`)"
 
 
@@ -53,7 +53,7 @@ def format_channel(
     channel: discord.abc.GuildChannel | discord.Thread | discord.abc.Messageable | None,
 ) -> str:
     if channel is None:
-        return "—"
+        return "-"
     mention = getattr(channel, "mention", None)
     channel_id = getattr(channel, "id", None)
     if mention and channel_id:
@@ -63,7 +63,7 @@ def format_channel(
         return f"`#{name}` (`{channel_id}`)"
     if channel_id:
         return f"`{channel_id}`"
-    return "—"
+    return "-"
 
 
 class ChannelLogService:

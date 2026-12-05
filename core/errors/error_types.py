@@ -1,4 +1,4 @@
-"""Shared exception-type tuples (leaf module — no app imports)."""
+"""Shared exception-type tuples (leaf module - no app imports)."""
 
 from __future__ import annotations
 

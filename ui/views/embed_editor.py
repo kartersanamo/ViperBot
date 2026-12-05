@@ -181,7 +181,7 @@ class EmbedDraft:
         if self.description:
             heading_lines.append(self.description)
 
-        heading = "\n".join(heading_lines) if heading_lines else "-# Empty preview — add content below"
+        heading = "\n".join(heading_lines) if heading_lines else "-# Empty preview - add content below"
         thumb = self.thumbnail_url or self.author_icon
         if thumb:
             children.append(
@@ -1025,7 +1025,7 @@ class SendFormatLayout(ui.LayoutView):
         self.editor = editor
         self.add_item(
             ui.TextDisplay(
-                "**Send to another channel** — choose the format first."
+                "**Send to another channel** - choose the format first."
             )
         )
         self.add_item(

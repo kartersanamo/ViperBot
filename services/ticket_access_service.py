@@ -81,7 +81,7 @@ class TicketAccessService:
         *,
         send_messages: bool = True,
     ) -> None:
-        """Grant explicit channel access. Do not use overwrites_for() — inherit stays neutral."""
+        """Grant explicit channel access. Do not use overwrites_for() - inherit stays neutral."""
         await channel.set_permissions(
             user,
             overwrite=discord.PermissionOverwrite(

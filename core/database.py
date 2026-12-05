@@ -76,7 +76,7 @@ class DatabasePool:
 
     @classmethod
     def execute(cls, query: str, params: tuple | None = None) -> list:
-        """Blocking query — use only from threads or sync code."""
+        """Blocking query - use only from threads or sync code."""
         return cls.get().execute_query(query, params)
 
     @classmethod

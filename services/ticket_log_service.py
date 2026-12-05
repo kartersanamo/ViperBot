@@ -154,7 +154,7 @@ class TicketLogService:
             idx = base + index + 1
             num = str(row.get("number") or "?")
             typ = cls.truncate(str(row.get("type") or "Unknown"), 56)
-            name = cls.truncate(str(row.get("name") or "—"), 36)
+            name = cls.truncate(str(row.get("name") or "-"), 36)
             show_t, _ = cls.staff_privacy(interaction, row)
             transcript = (row.get("transcript") or "").strip()
             if show_t and transcript.startswith(("http://", "https://")):
@@ -249,7 +249,7 @@ class TicketLogService:
         cid = str(row.get("channel_id") or "")
 
         block = (
-            f"## Ticket `#{num}` — {typ}\n"
+            f"## Ticket `#{num}` - {typ}\n"
             f"**Channel ID:** `{cid}`\n"
             f"**Channel name (at close):** `{name}`\n"
             f"**Privacy:** `{priv}`\n\n"

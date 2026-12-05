@@ -74,7 +74,7 @@ class Client(TicketsBot):
         log_tasks.info("Discord gateway connected")
 
     async def on_disconnect(self):
-        log_tasks.warning("Discord gateway disconnected — awaiting reconnect")
+        log_tasks.warning("Discord gateway disconnected - awaiting reconnect")
 
     async def on_resume(self):
         await self.update_presence()
