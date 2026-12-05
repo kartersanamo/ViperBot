@@ -70,9 +70,12 @@ class SendConfirmView(ui.LayoutView):
         if option == "Information":
             summary = _information_summary()
         elif option == "Tickets":
+            panel = ConfigManager.load_ticket_messages().get("panel", {})
+            title = panel.get("title") or "Viper Support"
+            body = str(panel.get("body") or "").strip()
             summary = (
-                "**Viper Support** panel with Open buttons for General / HCF / KitMap / Store.\n"
-                "Includes the tickets banner in the same message."
+                f"**{title}**\n{body}\n\n"
+                "-# Open buttons for each enabled ticket type · includes the tickets banner."
             )
         else:
             summary = f"Unknown option `{option}`."

@@ -6,6 +6,7 @@ import discord
 from core.config import ConfigManager
 from core.errors.exceptions import UI_CALLBACK_ERRORS
 from core.loggers import log_commands
+from ui.views.ticket_messages_editor import TicketMessagesEditorView
 
 
 class ManageCategoriesView(discord.ui.View):
@@ -31,6 +32,33 @@ class ManageCategoriesView(discord.ui.View):
             await interaction.edit_original_response(embed=main_menu_embed, content=None)
         except UI_CALLBACK_ERRORS as e:
             log_commands.error("Failed to update the embed %s", e)
+
+    @discord.ui.button(
+        label="Edit Messages",
+        style=discord.ButtonStyle.primary,
+        custom_id="edit_ticket_messages",
+        row=0,
+        disabled=False,
+    )
+    async def edit_messages(self, interaction: discord.Interaction, _button: discord.ui.Button):
+        try:
+            view = TicketMessagesEditorView(
+                owner_id=interaction.user.id,
+                bot=interaction.client,
+            )
+            await interaction.response.send_message(view=view, ephemeral=True)
+            log_commands.info(
+                "%s (%s) opened the ticket messages editor",
+                interaction.user,
+                interaction.user.id,
+            )
+        except UI_CALLBACK_ERRORS as e:
+            log_commands.error(
+                "%s (%s) has failed to open the ticket messages editor %s",
+                interaction.user,
+                interaction.user.id,
+                e,
+            )
 
     @discord.ui.button(
         label="Toggle All Tickets", style=discord.ButtonStyle.red, custom_id="toggle_all_tickets", row=0, disabled=False

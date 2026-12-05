@@ -9,6 +9,32 @@ _project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 load_dotenv(os.path.join(_project_root, ".env"))
 
 
+_TICKET_META_KEYS = ("TOGGLE_STATUS", "messages")
+
+_DEFAULT_TICKET_MESSAGES: dict[str, Any] = {
+    "panel": {
+        "title": "Viper Support",
+        "body": (
+            "Choose whichever fits. It only decides who picks it up.\n\n"
+            "-# Be specific, include evidence when you can, and a staff member will help ASAP."
+        ),
+        "history_hint": "Want to see your previous tickets? Click **My Tickets** below.",
+    },
+    "welcome": {
+        "greeting": "Hey {mention}!",
+        "intro": "You have created a new ticket!",
+        "wait_staff": "One of our staff members will be with you shortly.",
+        "wait_assigned": (
+            "Your request has been submitted. The assigned team will review it shortly."
+        ),
+    },
+    "message": {
+        "channel_id": None,
+        "message_id": None,
+    },
+}
+
+
 class ConfigManager:
     """Singleton access to bot configuration."""
 
@@ -74,12 +100,46 @@ class ConfigManager:
         return cls._tickets
 
     @classmethod
+    def _tickets_path(cls) -> str:
+        return os.path.join(_project_root, "assets/tickets.json")
+
+    @classmethod
     def _read_tickets_file(cls) -> dict:
-        path = os.path.join(_project_root, "assets/tickets.json")
+        with open(cls._tickets_path(), encoding="utf-8") as handle:
+            data = json.load(handle)
+        for key in _TICKET_META_KEYS:
+            data.pop(key, None)
+        return data
+
+    @classmethod
+    def _merge_ticket_messages(cls, stored: dict | None) -> dict[str, Any]:
+        raw = stored if isinstance(stored, dict) else {}
+        panel = dict(_DEFAULT_TICKET_MESSAGES["panel"])
+        panel.update(raw.get("panel") or {})
+        welcome = dict(_DEFAULT_TICKET_MESSAGES["welcome"])
+        welcome.update(raw.get("welcome") or {})
+        message = dict(_DEFAULT_TICKET_MESSAGES["message"])
+        message.update(raw.get("message") or {})
+        return {"panel": panel, "welcome": welcome, "message": message}
+
+    @classmethod
+    def load_ticket_messages(cls) -> dict[str, Any]:
+        with open(cls._tickets_path(), encoding="utf-8") as handle:
+            data = json.load(handle)
+        return cls._merge_ticket_messages(data.get("messages"))
+
+    @classmethod
+    def save_ticket_messages(cls, messages: dict[str, Any]) -> dict[str, Any]:
+        """Persist panel/welcome copy (+ linked live message ids) in tickets.json."""
+        merged = cls._merge_ticket_messages(messages)
+        path = cls._tickets_path()
         with open(path, encoding="utf-8") as handle:
             data = json.load(handle)
-        data.pop("TOGGLE_STATUS", None)
-        return data
+        data["messages"] = merged
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(data, handle, indent=3, ensure_ascii=False)
+            handle.write("\n")
+        return merged
 
     @classmethod
     async def reload_tickets(cls) -> dict:

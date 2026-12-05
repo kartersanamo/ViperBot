@@ -26,10 +26,20 @@ def _ticket_type_name(ticket_type: str) -> str:
     return ticket_type
 
 
-def _wait_message(ticket_type_name: str, ticket_info: dict) -> str:
+def _welcome_copy() -> dict[str, Any]:
+    return ConfigManager.load_ticket_messages().get("welcome", {})
+
+
+def _wait_message(ticket_type_name: str, ticket_info: dict, welcome: dict[str, Any]) -> str:
     if TicketAccessService.uses_user_only_access(ticket_type_name, ticket_info):
-        return "Your request has been submitted. The assigned team will review it shortly."
-    return "One of our staff members will be with you shortly."
+        return str(
+            welcome.get("wait_assigned")
+            or "Your request has been submitted. The assigned team will review it shortly."
+        ).strip()
+    return str(
+        welcome.get("wait_staff")
+        or "One of our staff members will be with you shortly."
+    ).strip()
 
 
 def _build_body(
@@ -39,19 +49,27 @@ def _build_body(
     ticket_info: dict,
     answers: list[tuple[str, str]] | None = None,
 ) -> str:
+    welcome = _welcome_copy()
     ticket_type_name = _ticket_type_name(ticket_type)
     guidance = str(ticket_info.get("Message") or "").strip()
-    wait_line = _wait_message(ticket_type_name, ticket_info)
+    wait_line = _wait_message(ticket_type_name, ticket_info, welcome)
+    greeting = (
+        str(welcome.get("greeting") or "Hey {mention}!")
+        .replace("{mention}", user.mention)
+        .strip()
+    )
+    intro = str(welcome.get("intro") or "You have created a new ticket!").strip()
 
     parts = [
-        f"Hey {user.mention}!",
+        greeting,
         "",
-        "You have created a new ticket!",
+        intro,
         f"**Type:** {ticket_type}",
     ]
     if guidance:
         parts.extend(["", guidance])
-    parts.extend(["", f"**{wait_line}**"])
+    if wait_line:
+        parts.extend(["", f"**{wait_line}**"])
 
     if answers:
         parts.append("")

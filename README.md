@@ -16,7 +16,7 @@ Discord utility + support-ticket bot for Viper MC.
   - Components V2 panel with Open buttons - General / HCF / KitMap / Store
   - Intake questions modal, close + transcript, add/remove/rename/move/private
   - Blacklist, ticket logs browser, active tickets, oldest, ticket counts
-  - Live `tickets.json` editor (`/manage-tickets`)
+  - Live `tickets.json` editor (`/manage-tickets`), including Tickets panel + open-ticket message copy
 
 ## Setup
 
@@ -45,7 +45,7 @@ Enable these **Privileged Gateway Intents** in the Discord Developer Portal:
   - `ROLE_IDS.VERIFIED_ROLE_ID` (sync verified role; also used by tickets when set)
   - `CHANNEL_IDS.*` ticket log / private / management categories
   - `TICKET_CATEGORIES`, `ROLE_HIERARCHY`, `TICKET_ADMIN_ROLE_IDS`
-- `assets/tickets.json` - ticket panels/types (Category / Ticket Logs / Roles / Pings / Questions)
+- `assets/tickets.json` - ticket panels/types (Category / Ticket Logs / Roles / Pings / Questions) plus `messages` (panel + open-ticket copy and linked `#Tickets` message ids)
 - `assets/information.json` / `assets/rules.json` - information hub (panel, how-to-play, sync copy, linked message ids) + rules sections
 - `assets/banners/allowed.png` / `assets/banners/disallowed.png` - rules section banners
 - `assets/banners/information.jpg` - information hub banner (same message as the Welcome card)
@@ -65,7 +65,7 @@ Fill Discord category/role/channel IDs in `config.json` and each type in `ticket
 | `/blacklist` `/blacklist-list` | Ticket blacklist |
 | `/ticket-logs` `/active-tickets` | Browse tickets |
 | `/oldest` `/ticket-count` | Ops helpers |
-| `/manage-tickets` | Edit `tickets.json` |
+| `/manage-tickets` | Edit `tickets.json` (types + **Edit Messages** for panel / open-ticket copy) |
 | `/clearstaletickets` | Soft-close missing channels |
 
 ## Other commands

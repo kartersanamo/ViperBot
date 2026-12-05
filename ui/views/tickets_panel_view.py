@@ -8,6 +8,7 @@ from discord import ui
 
 from core.config import ConfigManager
 from core.database import DatabasePool
+from core.errors.logging import log_exception
 from core.loggers import log_tasks
 from services.ticket_creation_service import (
     HISTORY_CUSTOM_ID,
@@ -98,23 +99,37 @@ class TicketHistoryButton(ui.Button):
         await _send_ticket_history(interaction)
 
 
+def panel_heading_text(panel: dict[str, Any] | None = None) -> str:
+    copy = panel or ConfigManager.load_ticket_messages().get("panel", {})
+    title = str(copy.get("title") or "Viper Support").strip()
+    body = str(copy.get("body") or "").strip()
+    if body:
+        return f"# {title}\n{body}"
+    return f"# {title}"
+
+
+def panel_history_hint(panel: dict[str, Any] | None = None) -> str:
+    copy = panel or ConfigManager.load_ticket_messages().get("panel", {})
+    return str(
+        copy.get("history_hint")
+        or "Want to see your previous tickets? Click **My Tickets** below."
+    ).strip()
+
+
 class TicketsPanelView(ui.LayoutView):
     """Persistent Components V2 ticket panel with Open buttons (no dropdowns)."""
 
     def __init__(self, *, include_logo_thumbnail: bool = False) -> None:
         super().__init__(timeout=None)
         tickets = ConfigManager.tickets()
+        panel = ConfigManager.load_ticket_messages().get("panel", {})
         banner_url = tickets_banner_attachment_url()
         logo_url = _logo_attachment_url() if include_logo_thumbnail else None
 
         if banner_url:
             self.add_item(ui.MediaGallery(discord.MediaGalleryItem(banner_url)))
 
-        heading = (
-            "# Viper Support\n"
-            "Choose whichever fits. It only decides who picks it up.\n\n"
-            "-# Be specific, include evidence when you can, and a staff member will help ASAP."
-        )
+        heading = panel_heading_text(panel)
         if logo_url:
             children: list = [
                 ui.Section(
@@ -128,15 +143,15 @@ class TicketsPanelView(ui.LayoutView):
         for display_title, category_name, type_name, type_info in _category_entries(tickets):
             emoji = str(type_info.get("Emoji") or "").strip()
             description = str(type_info.get("Description") or "").strip()
-            heading = f"{emoji} **{display_title}**" if emoji else f"**{display_title}**"
+            entry_heading = f"{emoji} **{display_title}**" if emoji else f"**{display_title}**"
             if description:
-                heading = f"{heading}\n{description}"
+                entry_heading = f"{entry_heading}\n{description}"
             children.append(
                 ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small)
             )
             children.append(
                 ui.Section(
-                    ui.TextDisplay(heading),
+                    ui.TextDisplay(entry_heading),
                     accessory=OpenTicketButton(category_name, type_name),
                 )
             )
@@ -144,9 +159,7 @@ class TicketsPanelView(ui.LayoutView):
         children.append(
             ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small)
         )
-        children.append(
-            ui.TextDisplay("Want to see your previous tickets? Click **My Tickets** below.")
-        )
+        children.append(ui.TextDisplay(panel_history_hint(panel)))
         children.append(ui.ActionRow(TicketHistoryButton()))
         children.append(
             ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small)
@@ -187,6 +200,68 @@ async def _send_ticket_history(interaction: discord.Interaction) -> None:
     )
 
 
+def remember_tickets_message(message: discord.Message) -> None:
+    messages = ConfigManager.load_ticket_messages()
+    messages["message"] = {
+        "channel_id": message.channel.id,
+        "message_id": message.id,
+    }
+    ConfigManager.save_ticket_messages(messages)
+
+
+async def refresh_live_tickets_panel(bot: discord.Client) -> str | None:
+    """Rebuild the posted Tickets panel from config. Returns an error string or None."""
+    meta = ConfigManager.load_ticket_messages().get("message") or {}
+    channel_id = meta.get("channel_id")
+    message_id = meta.get("message_id")
+    if not channel_id or not message_id:
+        return "No live Tickets message is linked. Post one with /send-message Tickets."
+
+    channel = bot.get_channel(int(channel_id))
+    if channel is None:
+        try:
+            channel = await bot.fetch_channel(int(channel_id))
+        except discord.HTTPException as exc:
+            log_exception(
+                log_tasks,
+                exc,
+                bot_name="Viper",
+                component="tickets_live_fetch_channel",
+                extra={"channel_id": channel_id},
+            )
+            return "Could not find the linked Tickets channel."
+
+    try:
+        message = await channel.fetch_message(int(message_id))
+    except discord.HTTPException as exc:
+        log_exception(
+            log_tasks,
+            exc,
+            bot_name="Viper",
+            component="tickets_live_fetch_message",
+            extra={"channel_id": channel_id, "message_id": message_id},
+        )
+        return "Could not find the linked Tickets message. Re-post it with /send-message."
+
+    logo_path = ConfigManager.get("LOGO")
+    logo_name = os.path.basename(logo_path) if logo_path else ""
+    has_logo = bool(
+        logo_name and any(attachment.filename == logo_name for attachment in message.attachments)
+    )
+    try:
+        await message.edit(view=TicketsPanelView(include_logo_thumbnail=has_logo))
+    except discord.HTTPException as exc:
+        log_exception(
+            log_tasks,
+            exc,
+            bot_name="Viper",
+            component="tickets_live_edit",
+            extra={"channel_id": channel_id, "message_id": message_id},
+        )
+        return "Failed to update the live Tickets message."
+    return None
+
+
 async def send_tickets_panel(channel: discord.abc.Messageable) -> discord.Message:
     files: list[discord.File] = []
     banner = tickets_banner_file()
@@ -200,4 +275,6 @@ async def send_tickets_panel(channel: discord.abc.Messageable) -> discord.Messag
     kwargs: dict[str, Any] = {"view": view}
     if files:
         kwargs["files"] = files
-    return await channel.send(**kwargs)
+    message = await channel.send(**kwargs)
+    remember_tickets_message(message)
+    return message

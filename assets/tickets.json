@@ -1,5 +1,22 @@
 {
    "TOGGLE_STATUS": "Enabled",
+   "messages": {
+      "panel": {
+         "title": "Viper Support",
+         "body": "Choose whichever fits. It only decides who picks it up.\n\n-# Be specific, include evidence when you can, and a staff member will help ASAP.",
+         "history_hint": "Want to see your previous tickets? Click **My Tickets** below."
+      },
+      "welcome": {
+         "greeting": "Hey {mention}!",
+         "intro": "You have created a new ticket!",
+         "wait_staff": "One of our staff members will be with you shortly.",
+         "wait_assigned": "Your request has been submitted. The assigned team will review it shortly."
+      },
+      "message": {
+         "channel_id": null,
+         "message_id": null
+      }
+   },
    "General Support": {
       "General Help": {
          "Status": "Enabled",
