@@ -28,16 +28,6 @@ class Questions(discord.ui.Modal):
 
     def add_items(self):
         try:
-            ign_label = "What is your in game name?"
-            self.add_item(
-                discord.ui.TextInput(
-                    label=ign_label,
-                    placeholder="My IGN is...",
-                    style=discord.TextStyle.short,
-                    custom_id=str(random.randint(0, 50000)),
-                )
-            )
-            self._modal_field_headings.append(ign_label)
             for question in self.ticket_info["Questions"]:
                 style = discord.TextStyle.short if question["Length"] == "Short" else discord.TextStyle.long
                 q_label = question["Label"]
@@ -123,7 +113,13 @@ class Questions(discord.ui.Modal):
             for heading, item in zip(self._modal_field_headings, self.children):
                 if not isinstance(item, discord.ui.TextInput):
                     continue
-                if heading in ("What is your in game name?", "What is the offending player's IGN?", "Tebex transaction ID (Found in your email)"):
+                if heading in (
+                    "What is your in game name?",
+                    "What is your in-game name?",
+                    "What is the offending player's IGN?",
+                    "Tebex transaction ID (Found in your email)",
+                    "Transaction ID",
+                ):
                     new_description += f"**{heading}**\n`{item.value}`\n \n"
                 else:
                     new_description += f"**{heading}**\n{item.value}\n \n"
