@@ -436,6 +436,69 @@ class InformationPanelView(ui.LayoutView):
             await _fail(interaction, component="info_rules", exc=exc)
 
 
+def remember_information_message(message: discord.Message) -> None:
+    data = ConfigManager.load("information")
+    data["message"] = {
+        "channel_id": message.channel.id,
+        "message_id": message.id,
+    }
+    ConfigManager.save("information", data)
+
+
+async def refresh_live_information_panel(bot: discord.Client) -> str | None:
+    """Rebuild the posted Information hub from config. Returns an error string or None."""
+    data = ConfigManager.load("information")
+    meta = data.get("message") or {}
+    channel_id = meta.get("channel_id")
+    message_id = meta.get("message_id")
+    if not channel_id or not message_id:
+        return "No live Information message is linked. Post one with /send-message Information."
+
+    channel = bot.get_channel(int(channel_id))
+    if channel is None:
+        try:
+            channel = await bot.fetch_channel(int(channel_id))
+        except discord.HTTPException as exc:
+            log_exception(
+                log_tasks,
+                exc,
+                bot_name="Viper",
+                component="info_live_fetch_channel",
+                extra={"channel_id": channel_id},
+            )
+            return "Could not find the linked Information channel."
+
+    try:
+        message = await channel.fetch_message(int(message_id))
+    except discord.HTTPException as exc:
+        log_exception(
+            log_tasks,
+            exc,
+            bot_name="Viper",
+            component="info_live_fetch_message",
+            extra={"channel_id": channel_id, "message_id": message_id},
+        )
+        return "Could not find the linked Information message. Re-post it with /send-message."
+
+    logo_path = ConfigManager.get("LOGO")
+    logo_name = os.path.basename(logo_path) if logo_path else ""
+    has_logo = bool(
+        logo_name and any(attachment.filename == logo_name for attachment in message.attachments)
+    )
+    try:
+        await message.edit(view=InformationPanelView(include_logo_thumbnail=has_logo))
+    except discord.HTTPException as exc:
+        log_exception(
+            log_tasks,
+            exc,
+            bot_name="Viper",
+            component="info_live_edit",
+            extra={"channel_id": channel_id, "message_id": message_id},
+        )
+        return "Failed to update the live Information message."
+    return None
+
+
 async def send_information_panel(
     channel: discord.abc.Messageable,
 ) -> discord.Message:
@@ -446,4 +509,6 @@ async def send_information_panel(
     kwargs: dict[str, Any] = {"view": view}
     if files:
         kwargs["files"] = files
-    return await channel.send(**kwargs)
+    message = await channel.send(**kwargs)
+    remember_information_message(message)
+    return message

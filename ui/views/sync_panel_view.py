@@ -245,25 +245,36 @@ class UnsyncAccountButton(ui.Button):
             await refresh_verify_panel(interaction)
 
 
-SYNC_INTRO = (
-    "In order to receive support from our staff team, you will need to verify yourself first. "
-    "This is a quick process - do not be worried."
-)
-SYNC_STEPS = (
-    "**Steps**\n"
-    "> **1)** Connect to **`play.vipermc.com`**\n"
-    "> **2)** Type **`/sync`** in one of our lobbies\n"
-    "> **3)** Copy the code, return to Discord, and click the green **Sync Account** button\n"
-    "> **4)** Enter your sync code in the pop-up, press submit, and you're done!"
-)
-SYNC_ALT = (
-    "**Can't join play.vipermc.com?**\n"
-    "Connect to **`sync.vipermc.com`** instead - you'll get a code on the server screen, "
-    "then come back here and click **Sync Account** below."
-)
-SYNC_UNLINK_HINT = (
-    "-# Wish to unlink your account? Press the red **Unsync Account** button."
-)
+_DEFAULT_SYNC = {
+    "title": "Account Verification",
+    "intro": (
+        "In order to receive support from our staff team, you will need to verify yourself first. "
+        "This is a quick process - do not be worried."
+    ),
+    "steps": (
+        "**Steps**\n"
+        "> **1)** Connect to **`play.vipermc.com`**\n"
+        "> **2)** Type **`/sync`** in one of our lobbies\n"
+        "> **3)** Copy the code, return to Discord, and click the green **Sync Account** button\n"
+        "> **4)** Enter your sync code in the pop-up, press submit, and you're done!"
+    ),
+    "alt": (
+        "**Can't join play.vipermc.com?**\n"
+        "Connect to **`sync.vipermc.com`** instead - you'll get a code on the server screen, "
+        "then come back here and click **Sync Account** below."
+    ),
+    "unlink_hint": (
+        "-# Wish to unlink your account? Press the red **Unsync Account** button."
+    ),
+}
+
+
+def sync_copy() -> dict[str, str]:
+    raw = ConfigManager.load("information").get("sync") or {}
+    return {
+        key: str(raw.get(key) or default)
+        for key, default in _DEFAULT_SYNC.items()
+    }
 
 
 class SyncPanelView(ui.LayoutView):
@@ -275,14 +286,15 @@ class SyncPanelView(ui.LayoutView):
         if banner_url:
             self.add_item(ui.MediaGallery(discord.MediaGalleryItem(banner_url)))
 
+        copy = sync_copy()
         children: list = [
-            ui.TextDisplay(f"# Account Verification\n{SYNC_INTRO}"),
+            ui.TextDisplay(f"# {copy['title']}\n{copy['intro']}"),
             ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
-            ui.TextDisplay(SYNC_STEPS),
+            ui.TextDisplay(copy["steps"]),
             ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
-            ui.TextDisplay(SYNC_ALT),
+            ui.TextDisplay(copy["alt"]),
             ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
-            ui.TextDisplay(SYNC_UNLINK_HINT),
+            ui.TextDisplay(copy["unlink_hint"]),
             ui.ActionRow(SyncAccountButton(), UnsyncAccountButton()),
             ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
             ui.TextDisplay(f"-# {ConfigManager.get('FOOTER', 'Viper Bot')}"),

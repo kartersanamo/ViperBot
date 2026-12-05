@@ -28,6 +28,17 @@
     "image_url": null,
     "footer": "play.vipermc.com"
   },
+  "sync": {
+    "title": "Account Verification",
+    "intro": "In order to receive support from our staff team, you will need to verify yourself first. This is a quick process - do not be worried.",
+    "steps": "**Steps**\n> **1)** Connect to **`play.vipermc.com`**\n> **2)** Type **`/sync`** in one of our lobbies\n> **3)** Copy the code, return to Discord, and click the green **Sync Account** button\n> **4)** Enter your sync code in the pop-up, press submit, and you're done!",
+    "alt": "**Can't join play.vipermc.com?**\nConnect to **`sync.vipermc.com`** instead - you'll get a code on the server screen, then come back here and click **Sync Account** below.",
+    "unlink_hint": "-# Wish to unlink your account? Press the red **Unsync Account** button."
+  },
+  "message": {
+    "channel_id": null,
+    "message_id": null
+  },
   "roles": {
     "title": "Notification Roles",
     "body": "Pick what you want pings for. Selecting a role you already have removes it.",

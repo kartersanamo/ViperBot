@@ -78,6 +78,16 @@ class RulesSection:
             return path
         return None
 
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "banner": self.banner,
+            "embed_color": self.embed_color,
+            "body": self.body,
+            "items_heading": self.items_heading,
+            "items": list(self.items),
+            "footer": self.footer,
+        }
+
 
 @dataclass
 class RulesDraft:
@@ -98,6 +108,12 @@ class RulesDraft:
 
     def sections(self) -> list[RulesSection]:
         return [self.allowed, self.disallowed]
+
+    def to_config(self) -> dict[str, Any]:
+        return {
+            "allowed": self.allowed.to_dict(),
+            "disallowed": self.disallowed.to_dict(),
+        }
 
     def preview_container(self) -> ui.Container:
         chunks: list[str] = []

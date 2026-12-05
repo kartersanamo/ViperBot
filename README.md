@@ -46,7 +46,7 @@ Enable these **Privileged Gateway Intents** in the Discord Developer Portal:
   - `CHANNEL_IDS.*` ticket log / private / management categories
   - `TICKET_CATEGORIES`, `ROLE_HIERARCHY`, `TICKET_ADMIN_ROLE_IDS`
 - `assets/tickets.json` - ticket panels/types (Category / Ticket Logs / Roles / Pings / Questions)
-- `assets/information.json` / `assets/rules.json` - information hub + rules (`allowed` / `disallowed` sections with banner paths)
+- `assets/information.json` / `assets/rules.json` - information hub (panel, how-to-play, sync copy, linked message ids) + rules sections
 - `assets/banners/allowed.png` / `assets/banners/disallowed.png` - rules section banners
 - `assets/banners/information.jpg` - information hub banner (same message as the Welcome card)
 - `assets/banners/tickets.jpg` - ticket panel banner (same message as the Open-button card)
@@ -72,6 +72,7 @@ Fill Discord category/role/channel IDs in `config.json` and each type in `ticket
 
 - `/embed` - staff embed editor
 - `/send-message` - Information or Tickets panels
+- `/edit-information` - edit the Information hub (or How to Play / Sync / Rules); saves live
 - `/viper-reload` - reload a cog
 - `/viper-sync` - re-sync slash commands
 

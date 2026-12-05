@@ -51,6 +51,17 @@ class ConfigManager:
         return cls._extra_files[name]
 
     @classmethod
+    def save(cls, name: str, data: dict) -> None:
+        """Write an assets/*.json file and refresh the in-memory cache."""
+        if name == "config":
+            raise ValueError("Use settings APIs for config.json, not ConfigManager.save")
+        path = os.path.join(_project_root, f"assets/{name}.json")
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(data, handle, indent=2, ensure_ascii=False)
+            handle.write("\n")
+        cls._extra_files[name] = data
+
+    @classmethod
     def get_db_config(cls) -> dict:
         if os.getenv("DB_HOST"):
             return cls._db_config_from_env()
