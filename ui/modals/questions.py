@@ -102,10 +102,14 @@ class Questions(discord.ui.Modal):
                 ticket_type_name,
                 self.ticket_info,
             )
-            tags = await channel.send(" ".join(roles))
+            tags: discord.Message | None = None
+            if roles:
+                tags = await channel.send(" ".join(roles))
+
             embed = message.embeds[0]
             if embed.description is None:
-                await tags.delete()
+                if tags is not None:
+                    await tags.delete()
                 return
 
             split = embed.description.split("\n\n")
@@ -140,7 +144,8 @@ class Questions(discord.ui.Modal):
             perms = channel.overwrites_for(user)
             perms.send_messages = perms.view_channel = True
             await channel.set_permissions(user, overwrite=perms)
-            await tags.delete()
+            if tags is not None:
+                await tags.delete()
 
             for heading, item in zip(self._modal_field_headings, self.children):
                 if not isinstance(item, discord.ui.TextInput):
