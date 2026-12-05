@@ -2,12 +2,7 @@ from enum import Enum
 
 
 class TicketCategory(Enum):
-    GENERAL = "General"
-    BUG = "Bug"
-    PLAYER = "Player"
-    APPEAL = "Appeal"
-    REVIVE = "Revive"
-    ROLLBACK = "Rollback"
-    ISSUE = "Issue"
-    APPLICATIONS = "Applications"
-    MEDIA = "Media"
+    GENERAL_SUPPORT = "General Support"
+    HCF_SUPPORT = "HCF Support"
+    KITMAP_SUPPORT = "KitMap Support"
+    STORE_SUPPORT = "Store Support"

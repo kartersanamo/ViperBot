@@ -22,14 +22,16 @@
           "Length": "Long"
         }
       ]
-    },
-    "Bug Report": {
+    }
+  },
+  "HCF Support": {
+    "HCF Help": {
       "Status": "Enabled",
       "Ticket Logs": 0,
-      "Emoji": "🐛",
-      "Description": "Report a bug on the network",
+      "Emoji": "⚔️",
+      "Description": "Help with HCF gameplay or issues",
       "Category": 0,
-      "Message": "Include steps to reproduce and any screenshots/videos.",
+      "Message": "Please describe your HCF issue in as much detail as possible.",
       "Roles": [],
       "Pings": [],
       "Questions": [
@@ -39,79 +41,39 @@
           "Length": "Short"
         },
         {
-          "Label": "What happened?",
-          "Placeholder": "Describe the bug...",
-          "Length": "Long"
-        },
-        {
-          "Label": "Evidence link (Imgur/YouTube)",
-          "Placeholder": "https://...",
-          "Length": "Short"
-        }
-      ]
-    },
-    "Player Report": {
-      "Status": "Enabled",
-      "Ticket Logs": 0,
-      "Emoji": "🚨",
-      "Description": "Report a player for rule-breaking",
-      "Category": 0,
-      "Message": "Provide solid evidence. False reports may lead to punishment.",
-      "Roles": [],
-      "Pings": [],
-      "Questions": [
-        {
-          "Label": "Your in-game name",
-          "Placeholder": "Your Minecraft IGN...",
-          "Length": "Short"
-        },
-        {
-          "Label": "Reported player IGN",
-          "Placeholder": "Their Minecraft IGN...",
-          "Length": "Short"
-        },
-        {
-          "Label": "What did they do?",
-          "Placeholder": "Describe the rule break...",
-          "Length": "Long"
-        },
-        {
-          "Label": "Evidence link (Imgur/YouTube)",
-          "Placeholder": "https://...",
-          "Length": "Short"
-        }
-      ]
-    },
-    "Appeal": {
-      "Status": "Enabled",
-      "Ticket Logs": 0,
-      "Emoji": "⚖️",
-      "Description": "Appeal a punishment",
-      "Category": 0,
-      "Message": "Be honest and include your punishment ID if you have one.",
-      "Roles": [],
-      "Pings": [],
-      "Questions": [
-        {
-          "Label": "What is your in-game name?",
-          "Placeholder": "Your Minecraft IGN...",
-          "Length": "Short"
-        },
-        {
-          "Label": "Punishment type / ID",
-          "Placeholder": "Ban, mute, warn...",
-          "Length": "Short"
-        },
-        {
-          "Label": "Why should this be appealed?",
-          "Placeholder": "Explain your appeal...",
+          "Label": "How can we help?",
+          "Placeholder": "Describe your HCF question or issue...",
           "Length": "Long"
         }
       ]
     }
   },
-  "Store & Billing": {
-    "Store Support": {
+  "KitMap Support": {
+    "KitMap Help": {
+      "Status": "Enabled",
+      "Ticket Logs": 0,
+      "Emoji": "🗺️",
+      "Description": "Help with KitMap gameplay or issues",
+      "Category": 0,
+      "Message": "Please describe your KitMap issue in as much detail as possible.",
+      "Roles": [],
+      "Pings": [],
+      "Questions": [
+        {
+          "Label": "What is your in-game name?",
+          "Placeholder": "Your Minecraft IGN...",
+          "Length": "Short"
+        },
+        {
+          "Label": "How can we help?",
+          "Placeholder": "Describe your KitMap question or issue...",
+          "Length": "Long"
+        }
+      ]
+    }
+  },
+  "Store Support": {
+    "Store Help": {
       "Status": "Enabled",
       "Ticket Logs": 0,
       "Emoji": "🛒",
@@ -134,84 +96,6 @@
         {
           "Label": "How can we help?",
           "Placeholder": "Describe the store issue...",
-          "Length": "Long"
-        }
-      ]
-    },
-    "Crypto Support": {
-      "Status": "Enabled",
-      "Ticket Logs": 0,
-      "Emoji": "🪙",
-      "Description": "Issues with crypto purchases",
-      "Category": 0,
-      "Message": "Include your wallet TX hash if available.",
-      "Roles": [],
-      "Pings": [],
-      "Questions": [
-        {
-          "Label": "What is your in-game name?",
-          "Placeholder": "Your Minecraft IGN...",
-          "Length": "Short"
-        },
-        {
-          "Label": "Transaction hash / receipt",
-          "Placeholder": "TX hash or order ID...",
-          "Length": "Short"
-        },
-        {
-          "Label": "How can we help?",
-          "Placeholder": "Describe the issue...",
-          "Length": "Long"
-        }
-      ]
-    }
-  },
-  "Discord & Connection": {
-    "Discord Issues": {
-      "Status": "Enabled",
-      "Ticket Logs": 0,
-      "Emoji": "💬",
-      "Description": "Discord server / role issues",
-      "Category": 0,
-      "Message": "Describe the Discord issue clearly.",
-      "Roles": [],
-      "Pings": [],
-      "Questions": [
-        {
-          "Label": "What is your Discord / IGN?",
-          "Placeholder": "Username...",
-          "Length": "Short"
-        },
-        {
-          "Label": "What is the issue?",
-          "Placeholder": "Describe it...",
-          "Length": "Long"
-        }
-      ]
-    },
-    "Connection Issues": {
-      "Status": "Enabled",
-      "Ticket Logs": 0,
-      "Emoji": "🔌",
-      "Description": "Can't connect to play.vipermc.com",
-      "Category": 0,
-      "Message": "Include your Minecraft version and any error message.",
-      "Roles": [],
-      "Pings": [],
-      "Questions": [
-        {
-          "Label": "What is your in-game name?",
-          "Placeholder": "Your Minecraft IGN...",
-          "Length": "Short"
-        },
-        {
-          "Label": "Minecraft version",
-          "Placeholder": "e.g. 1.20.4...",
-          "Length": "Short"
-        },
-        {
-          "Label": "Error / what happens?",
-          "Placeholder": "Paste the disconnect message...",
           "Length": "Long"
         }
       ]
