@@ -82,6 +82,9 @@ class ConfigManager:
         ) as file:
             data = json.load(file)
         data["TOKEN"] = os.getenv("DISCORD_TOKEN", data.get("TOKEN", ""))
+        data["SYNC_AUTH"] = os.getenv("SYNC_AUTH", data.get("SYNC_AUTH", ""))
+        if os.getenv("SYNC_API_BASE"):
+            data["SYNC_API_BASE"] = os.getenv("SYNC_API_BASE")
         if os.getenv("TICKET_BLACKLIST_WEBHOOK"):
             data["TICKET_BLACKLIST_WEBHOOK"] = os.getenv("TICKET_BLACKLIST_WEBHOOK")
         if os.getenv("DB_HOST"):

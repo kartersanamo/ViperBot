@@ -10,7 +10,7 @@ Discord utility + support-ticket bot for Viper MC.
   - `store` → https://vipermc.com/store
   - `crypto` → https://vipermc.com/crypto
 - **Embed editor** (`/embed`) — live Components V2 preview and send/edit helpers
-- **Information / Rules panels** (`/send-message`) — persistent hub + rules posting
+- **Information / Rules / Sync panels** (`/send-message`) — persistent hub, rules posting, and Discord ↔ Minecraft account sync
 - **Server logs** — management-style embeds to `LOGS_CHANNEL_ID`
 - **Tickets** (ported from MinecadiaTickets):
   - Panel selects to open typed tickets (`/send-tickets`)
@@ -36,11 +36,11 @@ Enable these **Privileged Gateway Intents** in the Discord Developer Portal:
 
 ## Config
 
-- `.env` — `DISCORD_TOKEN`, `DISCORD_GUILD_ID`, MySQL `DB_*`, optional paste host overrides
+- `.env` — `DISCORD_TOKEN`, `DISCORD_GUILD_ID`, MySQL `DB_*`, `SYNC_AUTH` (+ optional `SYNC_API_BASE`), paste host overrides
 - `assets/config.json` — branding, staff/admin role **names**, helper replies, and ticket snowflakes:
   - `ROLE_IDS.STAFF_TEAM_ROLE_ID` (required for ticket channels)
   - `ROLE_IDS.ADMINISTRATOR_PERMS_ROLE_ID` (manage-tickets edits)
-  - `ROLE_IDS.VERIFIED_ROLE_ID` (optional; `null`/0 disables the verify gate)
+  - `ROLE_IDS.VERIFIED_ROLE_ID` (sync verified role; also used by tickets when set)
   - `CHANNEL_IDS.*` ticket log / private / management categories
   - `TICKET_CATEGORIES`, `ROLE_HIERARCHY`, `TICKET_ADMIN_ROLE_IDS`
 - `assets/tickets.json` — ticket panels/types (Category / Ticket Logs / Roles / Pings / Questions)
@@ -66,6 +66,16 @@ Fill Discord category/role/channel IDs in `config.json` and each type in `ticket
 ## Other commands
 
 - `/embed` — staff embed editor
-- `/send-message` — Information or Rules panels
+- `/send-message` — Information, Rules, or Sync panels
 - `/viper-reload` — reload a cog
 - `/viper-sync` — re-sync slash commands
+
+### Account sync
+
+Staff posts the panel with `/send-message Sync`. Players:
+
+1. Join `play.vipermc.com` and run `/sync`
+2. Click **Sync Account** and enter the code
+3. Receive the Verified role + IGN nickname (when the bot can change nicknames)
+
+Requires `SYNC_AUTH` in `.env` and `ROLE_IDS.VERIFIED_ROLE_ID` in config. Optional `SYNC_API_BASE` overrides the default sync HTTP API host.

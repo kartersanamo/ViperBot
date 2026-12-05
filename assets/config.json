@@ -9,6 +9,7 @@
         "helper",
         "embed",
         "sendmessage",
+        "sync",
         "logs",
         "send_tickets",
         "close",

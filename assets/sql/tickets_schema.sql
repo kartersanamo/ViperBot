@@ -1,6 +1,6 @@
 -- Viper tickets schema (MySQL). Apply once before enabling ticket commands.
 
-CREATE TABLE IF NOT EXISTS tickets (
+CREATE TABLE IF NOT EXISTS viper_tickets (
     channel_id BIGINT NOT NULL PRIMARY KEY,
     owner_id BIGINT NOT NULL,
     type VARCHAR(255) NULL,
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS tickets (
     INDEX idx_tickets_number (number)
 );
 
-CREATE TABLE IF NOT EXISTS blacklists (
+CREATE TABLE IF NOT EXISTS viper_blacklists (
     user_id BIGINT NOT NULL PRIMARY KEY,
     reason TEXT NOT NULL,
     staff_id BIGINT NOT NULL,
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS blacklists (
     created_at BIGINT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS staff_statistics (
+CREATE TABLE IF NOT EXISTS viper_staff_statistics (
     user_id BIGINT NOT NULL PRIMARY KEY,
     tickets_closed INT NOT NULL DEFAULT 0,
     messages_sent INT NOT NULL DEFAULT 0,
